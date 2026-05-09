@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Deep Learning — AI4203 | UQU</title>
+<meta name="description" content="Advanced Deep Learning course (AI4203) — Bachelor in Artificial Intelligence, Umm Al-Qura University.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- KaTeX for math rendering -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$', right:'$$', display:true},
+    {left:'$', right:'$', display:false}
+  ]});"></script>
+
+<!-- Highlight.js for code -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/python.min.js"></script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- =================== HEADER =================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#home" class="brand" data-route="home">
+      <span class="brand-mark">AI<span class="dot">.</span>4203</span>
+      <span class="brand-sub">Advanced Deep Learning</span>
+    </a>
+
+    <nav class="primary-nav" id="primaryNav">
+      <a href="#home" data-route="home" class="nav-link active">Home</a>
+      <a href="#units" data-route="units" class="nav-link">Units</a>
+      <a href="#progress" data-route="progress" class="nav-link">My Progress</a>
+      <a href="#about" data-route="about" class="nav-link">About</a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- =================== MAIN APP =================== -->
+<main id="app">
+  <!-- Views are injected by app.js -->
+</main>
+
+<!-- =================== FOOTER =================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <strong>AI4203 — Advanced Deep Learning</strong>
+      <span>Department of Computer Science and Artificial Intelligence</span>
+      <span>College of Computing · Umm Al-Qura University</span>
+    </div>
+    <div class="footer-meta">
+      <span>Bachelor in Artificial Intelligence · Level 6</span>
+      <span>3 credit hours · 45 contact hours</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="content.js"></script>
+<script src="quizzes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
