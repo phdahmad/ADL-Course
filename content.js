@@ -1,289 +1,169 @@
 /* =========================================================
    Course Content — Advanced Deep Learning (AI4203)
-   All 9 units with detailed academic content in English
+   v3 — Simplified for undergraduate students
    ========================================================= */
 
 const COURSE_CONTENT = [
+
   // ==================== UNIT 1 ====================
   {
     id: 1,
     title: "Foundations & Advanced Architectures",
-    shortDesc: "A rigorous review of deep learning foundations and a roadmap to modern advanced architectures.",
+    shortDesc: "A friendly refresher of how neural networks work, and a map of where this course is taking you.",
     hours: 3,
+    story: "Before we explore Transformers, generative models, and the technology behind ChatGPT, let's make sure we're all on the same page about how neural networks actually work. This unit is a refresher — quick, visual, and aimed at building the right intuitions for everything that follows.",
     objectives: [
-      "Recall the building blocks of deep neural networks (layers, activations, loss functions, backpropagation).",
-      "Identify the limitations of classical CNNs and RNNs that motivated newer architectures.",
-      "Position Transformers, generative models, and self-supervised learning within the modern DL landscape."
+      "Explain in plain language what a neural network is and how it learns.",
+      "Recognize the limits of older architectures (CNNs, RNNs) and why we needed new ideas.",
+      "Get a bird's-eye view of where this course is going."
     ],
     sections: [
       {
-        title: "From Perceptrons to Deep Networks",
+        title: "What is a neural network, really?",
         body: `
-<p>Deep learning is built on a deceptively simple idea: <strong>compose differentiable functions and let gradient descent shape them</strong>. A feed-forward network maps an input $\\mathbf{x} \\in \\mathbb{R}^d$ through successive transformations:</p>
-
-<p>$$\\mathbf{h}^{(l)} = \\sigma\\left( \\mathbf{W}^{(l)} \\mathbf{h}^{(l-1)} + \\mathbf{b}^{(l)} \\right)$$</p>
-
-<p>where $\\sigma$ is a non-linear activation (ReLU, GELU, tanh), $\\mathbf{W}^{(l)}$ are learnable weights, and $\\mathbf{h}^{(0)} = \\mathbf{x}$. The depth and width of the network determine its expressive capacity, while the choice of activation, normalization, and regularization control how reliably it generalizes.</p>
-
-<div class="callout intuition">
-  <div class="callout-icon">i</div>
-  <div class="callout-body">
-    <div class="callout-title">Key intuition</div>
-    <p>Each layer learns a <em>useful representation</em> of the input. Early layers capture local patterns; deeper layers compose these into abstract, task-relevant features. Modern advanced architectures (Transformers, diffusion models, foundation models) are essentially clever choices about <em>how</em> these representations are mixed.</p>
-  </div>
-</div>
-        `
-      },
-      {
-        title: "Backpropagation and the Optimization Loop",
-        body: `
-<p>Training a neural network means minimizing a scalar loss $\\mathcal{L}(\\theta)$ over parameters $\\theta$. The workhorse is <strong>stochastic gradient descent (SGD)</strong> with mini-batches:</p>
-
-<p>$$\\theta_{t+1} = \\theta_t - \\eta \\, \\nabla_\\theta \\mathcal{L}_{\\text{batch}}(\\theta_t)$$</p>
-
-<p>The gradient is computed via <strong>backpropagation</strong> — repeated application of the chain rule along the computation graph. In modern frameworks (PyTorch, JAX, TensorFlow) this is automated by <em>autograd</em>, which records every operation in a forward pass and replays it backward to accumulate gradients.</p>
-
-<pre><code class="language-python">import torch
-import torch.nn as nn
-
-# A minimal MLP block
-model = nn.Sequential(
-    nn.Linear(784, 256),
-    nn.GELU(),
-    nn.Dropout(0.1),
-    nn.Linear(256, 10)
-)
-
-# Forward, loss, backward, update
-x = torch.randn(64, 784)
-y = torch.randint(0, 10, (64,))
-loss_fn = nn.CrossEntropyLoss()
-opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
-
-logits = model(x)              # forward
-loss = loss_fn(logits, y)      # scalar loss
-loss.backward()                # autograd: chain rule
-opt.step()                     # parameter update
-opt.zero_grad()                # clear gradients
-</code></pre>
-        `
-      },
-      {
-        title: "Why Classical Architectures Reached Their Limits",
-        body: `
-<p>Convolutional Neural Networks (CNNs) dominated computer vision through the 2010s by exploiting <strong>locality</strong> and <strong>translation equivariance</strong>. Recurrent Neural Networks (RNNs, LSTMs, GRUs) processed sequences by maintaining a hidden state. Both, however, had structural bottlenecks:</p>
-
-<ul>
-  <li><strong>CNNs</strong> have a limited <em>receptive field</em>: capturing long-range dependencies requires very deep networks or dilated convolutions.</li>
-  <li><strong>RNNs</strong> process tokens <em>sequentially</em>, which prevents parallelization and causes vanishing-gradient problems on long sequences.</li>
-  <li>Both architectures struggle to scale efficiently to billions of parameters and trillions of training tokens.</li>
-</ul>
-
-<p>The <strong>Transformer</strong> (Vaswani et al., 2017) replaced recurrence and convolution with <em>attention</em>, enabling massive parallelism and global context — the foundation of modern large language models, vision transformers, and multimodal systems. The remaining units of this course follow that thread.</p>
-        `
-      },
-      {
-        title: "Roadmap of Advanced Architectures Covered",
-        body: `
-<p>This course progresses through the families of architectures that define the current state of deep learning:</p>
-
-<ol>
-  <li><strong>Attention mechanisms</strong> — the operation at the heart of Transformers.</li>
-  <li><strong>Transformer architecture</strong> — encoder-decoder, decoder-only, encoder-only variants.</li>
-  <li><strong>Transformers in NLP</strong> — BERT, GPT, T5 and the pre-train/fine-tune paradigm.</li>
-  <li><strong>Transformers beyond text</strong> — ViT for vision, Whisper/Wav2Vec for speech.</li>
-  <li><strong>Generative models</strong> — VAEs, GANs, autoregressive models, diffusion.</li>
-  <li><strong>Optimization</strong> — AdamW, schedules, regularization at scale.</li>
-  <li><strong>Scaling</strong> — distributed training, mixture-of-experts, emerging trends.</li>
-  <li><strong>Responsible AI</strong> — explainability, ethics, future directions.</li>
-</ol>
-        `
-      }
-    ],
-    resources: [
-      { type: "paper", title: "Deep Learning (review article in Nature)", author: "LeCun, Bengio & Hinton, 2015", url: "https://www.nature.com/articles/nature14539" },
-      { type: "blog", title: "The Annotated Transformer", author: "Harvard NLP Group", url: "https://nlp.seas.harvard.edu/annotated-transformer/" },
-      { type: "video", title: "Neural Networks — Full Visual Series", author: "3Blue1Brown", url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi" },
-      { type: "docs", title: "PyTorch Official Tutorials", author: "PyTorch Foundation", url: "https://pytorch.org/tutorials/" },
-      { type: "docs", title: "Deep Learning textbook (free online)", author: "Goodfellow, Bengio & Courville", url: "https://www.deeplearningbook.org/" }
-    ]
-  },
-
-  // ==================== UNIT 2 ====================
-  {
-    id: 2,
-    title: "Attention Mechanisms",
-    shortDesc: "Self-attention, multi-head attention, and the geometry of weighted information retrieval.",
-    hours: 6,
-    objectives: [
-      "Define attention as a weighted retrieval over keys and values, given a query.",
-      "Derive scaled dot-product self-attention and explain the role of the $\\sqrt{d_k}$ factor.",
-      "Distinguish self-attention, cross-attention, and masked attention by their masking patterns.",
-      "Explain why multi-head attention enables the model to attend to several relations simultaneously."
-    ],
-    sections: [
-      {
-        title: "Attention as Information Retrieval",
-        body: `
-<p>The cleanest way to think about attention is as a <strong>soft, differentiable lookup</strong>. Given a query $\\mathbf{q}$ and a database of (key, value) pairs $\\{(\\mathbf{k}_i, \\mathbf{v}_i)\\}$, attention returns a weighted average of the values, where the weights measure how well each key matches the query:</p>
-
-<p>$$\\text{Attention}(\\mathbf{q}, K, V) = \\sum_i \\underbrace{\\frac{\\exp(\\text{score}(\\mathbf{q}, \\mathbf{k}_i))}{\\sum_j \\exp(\\text{score}(\\mathbf{q}, \\mathbf{k}_j))}}_{\\text{softmax weight } \\alpha_i} \\, \\mathbf{v}_i$$</p>
-
-<p>The most common scoring function is the <em>scaled dot product</em>: $\\text{score}(\\mathbf{q}, \\mathbf{k}) = \\mathbf{q}^\\top \\mathbf{k} / \\sqrt{d_k}$. The scaling factor prevents the softmax from saturating when $d_k$ is large.</p>
-
-<div class="callout intuition">
-  <div class="callout-icon">i</div>
-  <div class="callout-body">
-    <div class="callout-title">Why softmax?</div>
-    <p>Softmax converts arbitrary scores into a probability distribution over the keys. This makes attention <em>differentiable</em> (so gradients can flow), <em>sparse-ish</em> (the softmax sharpens differences), and <em>interpretable</em> (we can visualize where the model is looking).</p>
-  </div>
-</div>
-        `
-      },
-      {
-        title: "Scaled Dot-Product Self-Attention",
-        body: `
-<p>In <strong>self-attention</strong>, the queries, keys, and values all come from the <em>same</em> input sequence. Given an input $X \\in \\mathbb{R}^{n \\times d}$ (n tokens, each a d-dimensional vector), we project it into three matrices:</p>
-
-<p>$$Q = X W^Q, \\quad K = X W^K, \\quad V = X W^V$$</p>
-
-<p>and compute the entire attention output in a single matrix operation:</p>
-
-<p>$$\\text{Attention}(Q, K, V) = \\text{softmax}\\!\\left( \\frac{Q K^\\top}{\\sqrt{d_k}} \\right) V$$</p>
-
-<p>Every output token is now a learned weighted combination of <em>every</em> input token — this is the global context that recurrent networks lacked.</p>
-
-<pre><code class="language-python">import torch
-import torch.nn.functional as F
-
-def scaled_dot_product_attention(Q, K, V, mask=None):
-    # Q, K, V: (batch, heads, seq_len, d_k)
-    d_k = Q.size(-1)
-    scores = torch.matmul(Q, K.transpose(-2, -1)) / (d_k ** 0.5)
-    if mask is not None:
-        scores = scores.masked_fill(mask == 0, float('-inf'))
-    weights = F.softmax(scores, dim=-1)   # attention weights
-    output = torch.matmul(weights, V)     # weighted values
-    return output, weights
-</code></pre>
-        `
-      },
-      {
-        title: "Self-Attention vs Cross-Attention vs Masked Attention",
-        body: `
-<p>The same operation supports three variants depending on where Q, K, V come from and how the softmax is masked:</p>
-
-<ul>
-  <li><strong>Self-attention</strong>: $Q$, $K$, $V$ all come from the same sequence. Used in the encoder.</li>
-  <li><strong>Cross-attention</strong>: $Q$ comes from one sequence (e.g. the decoder), $K$ and $V$ from another (e.g. the encoder output). Used in encoder-decoder Transformers for translation.</li>
-  <li><strong>Masked (causal) self-attention</strong>: a triangular mask prevents each position from attending to <em>future</em> positions. This is what makes GPT-style decoders auto-regressive.</li>
-</ul>
-
-<p>The mask is usually applied <em>before</em> the softmax by setting forbidden entries to $-\\infty$, which makes their probabilities zero after exponentiation.</p>
-        `
-      },
-      {
-        title: "Multi-Head Attention",
-        body: `
-<p>A single attention head produces a single weighted view of the input. <strong>Multi-head attention</strong> runs $h$ heads in parallel, each with its own projection matrices, then concatenates their outputs:</p>
-
-<p>$$\\text{MultiHead}(Q, K, V) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W^O$$</p>
-
-<p>where $\\text{head}_i = \\text{Attention}(Q W_i^Q, K W_i^K, V W_i^V)$. Each head can specialize: some learn syntactic relations (e.g. subject-verb), others semantic relations (e.g. coreference), others purely positional patterns. Concatenation and the final projection $W^O$ let the model recombine these views.</p>
-
-<div class="callout note">
-  <div class="callout-icon">!</div>
-  <div class="callout-body">
-    <div class="callout-title">Computational note</div>
-    <p>Self-attention is $O(n^2 d)$ in the sequence length $n$. For long sequences this becomes the dominant cost, motivating <em>efficient attention</em> variants (sparse, linear, FlashAttention) covered in Unit 8.</p>
-  </div>
-</div>
-        `
-      }
-    ],
-    resources: [
-      { type: "paper", title: "Attention Is All You Need", author: "Vaswani et al., 2017 — arXiv:1706.03762", url: "https://arxiv.org/abs/1706.03762" },
-      { type: "blog", title: "The Illustrated Transformer", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/" },
-      { type: "video", title: "Attention in transformers, visually explained", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=eMlx5fFNoYc" },
-      { type: "video", title: "Stanford CS25: Transformers United", author: "Stanford University", url: "https://web.stanford.edu/class/cs25/" },
-      { type: "blog", title: "The Annotated Transformer (PyTorch implementation)", author: "Harvard NLP", url: "https://nlp.seas.harvard.edu/annotated-transformer/" }
-    ]
-  },
-
-  // ==================== UNIT 3 ====================
-  {
-    id: 3,
-    title: "Transformer Architecture",
-    shortDesc: "The architecture that quietly took over AI. We'll build it up piece by piece — no scary math until you actually need it.",
-    hours: 6,
-    story: "In 2017, eight researchers at Google published a paper with the unusual title \"Attention Is All You Need.\" They proposed a new architecture called the Transformer. Today, almost every AI you've heard of — ChatGPT, Google Translate, GitHub Copilot, image generators like DALL·E — runs on it. This unit is the story of how it works.",
-    objectives: [
-      "Explain what a Transformer is in plain language, without any equations.",
-      "Identify each component (embedding, positional encoding, attention, FFN, residual, layer norm) and what it does.",
-      "Trace how a sentence flows through a Transformer from input to output.",
-      "Understand why this architecture replaced everything that came before it.",
-      "Recognize Transformer-based products you use every day."
-    ],
-    sections: [
-      {
-        title: "What is a Transformer, really?",
-        body: `
-<p>Before we dive into diagrams and equations, let's answer the simplest question: <strong>what is a Transformer?</strong></p>
+<p>Let's start at the very beginning.</p>
 
 <div class="definition">
-  <p>A <strong>Transformer</strong> is a type of neural network designed to process <strong>sequences</strong> — like sentences, paragraphs, or even sequences of image patches — by letting every element of the sequence "look at" every other element to figure out what's important.</p>
+  <p>A <strong>neural network</strong> is a stack of mathematical functions that takes in some data (a picture, a sentence, a sound) and produces an output (a label, a translation, a prediction). It's called "neural" because it was loosely inspired by neurons in the brain — but really, it's just <strong>chained matrix multiplications</strong>.</p>
 </div>
 
 <div class="analogy">
-  <span class="analogy-label">An everyday analogy</span>
-  <p>Imagine you're reading a long sentence in a foreign language and you reach the word <em>"it"</em>. To understand what "it" refers to, your eyes naturally jump back to find the noun it points to. You don't read word-by-word in isolation — you constantly look at <em>relationships</em> between words, sometimes far apart in the sentence.</p>
-  <p>That's exactly what a Transformer does. It reads a sentence and, for every word, it figures out which other words matter most to understand it.</p>
+  <span class="analogy-label">Think of it like a kitchen production line</span>
+  <p>You feed in raw ingredients (data). Each station (a "layer") does one job — chops, mixes, seasons. Each station's output goes to the next. Eventually, a finished dish (the prediction) comes out the other end.</p>
+  <p>Training the network is like fine-tuning each station's settings — temperatures, times, ratios — until the dishes consistently come out delicious.</p>
 </div>
 
-<p>That's the whole idea. Everything else in this unit — attention heads, positional encoding, layer normalization — is just <strong>engineering</strong> to make this idea work efficiently and at scale.</p>
+<div class="analogy">
+  <span class="analogy-label">Or like editing a photo through filters</span>
+  <p>Imagine an Instagram-like app where each filter slightly transforms an image. After 20 filters, the original photo might be almost unrecognizable — turned into a sketch, a painting, or a mood board. Each layer of a neural network is a filter that transforms the data into a more useful form for the final task.</p>
+</div>
+
+<h3>The basic building block</h3>
+
+<p>Every neural network is built from <strong>layers</strong>. The simplest layer does two things:</p>
+
+<ol class="steps">
+  <li><strong>Multiply by weights, add a bias</strong><p>Take the input numbers, multiply them by some learned numbers (called weights), and add a small adjustment (the bias). This is just linear math.</p></li>
+  <li><strong>Apply a non-linearity</strong><p>Pass the result through a simple twist — like ReLU (which keeps positive values, zeros out negatives) or GELU. Without this twist, stacking layers would be pointless.</p></li>
+</ol>
+
+<p>That's it. Stack a bunch of these layers, and you've got a neural network. The "deep" in "deep learning" just means: lots of layers.</p>
 
 <p class="reading-time">3 min read</p>
         `
       },
 
       {
-        title: "Why was it invented? The problem before Transformers",
+        title: "How does it learn?",
         body: `
-<p>To appreciate the Transformer, you need to understand what people were stuck with before it.</p>
+<p>This is the part that feels like magic but isn't.</p>
 
-<p>Before 2017, the dominant architecture for sequences was the <strong>Recurrent Neural Network (RNN)</strong> — and its more famous cousin, the <strong>LSTM</strong>. RNNs read a sequence <em>one word at a time</em>, like reading aloud:</p>
+<div class="analogy">
+  <span class="analogy-label">Imagine you're teaching a kid to throw darts</span>
+  <p>The kid throws → misses by 30 cm to the right → you say "too far right" → kid adjusts → throws again → misses by 10 cm → adjusts again → eventually hits the bullseye.</p>
+  <p>That's exactly how neural networks learn. They make a guess, see how wrong they were, adjust slightly in the right direction, and repeat — millions of times.</p>
+</div>
 
-<p style="text-align:center; font-family:'JetBrains Mono', monospace; font-size:1.1rem; color:var(--ink-mute); margin: 1.5rem 0;">
-"The" → "cat" → "sat" → "on" → "the" → "mat"
-</p>
+<h3>The 4 steps of training</h3>
 
-<p>After each word, the RNN updates its internal "memory" and uses it to process the next word. It sounds reasonable. But it had three serious problems:</p>
+<ol class="steps">
+  <li><strong>Forward pass</strong><p>Send data through the network and get a prediction.</p></li>
+  <li><strong>Compute the loss</strong><p>Measure how wrong the prediction was, using a loss function. Bigger error = bigger loss.</p></li>
+  <li><strong>Backward pass (backpropagation)</strong><p>Trace backward through the network: which weights contributed most to the error? This step is the chain rule from calculus, but you don't need to compute it by hand — PyTorch does it for you.</p></li>
+  <li><strong>Update the weights</strong><p>Nudge each weight slightly in the direction that <em>reduces</em> the loss. The size of the nudge is the <strong>learning rate</strong>. Repeat for the next batch of data.</p></li>
+</ol>
 
-<div class="before-after">
-  <div class="ba-col before">
-    <span class="ba-label">Before: RNN/LSTM (2014–2017)</span>
-    <h4>Problems</h4>
-    <ul>
-      <li><strong>Slow.</strong> Words must be processed one at a time, in order. You can't use a powerful GPU efficiently.</li>
-      <li><strong>Forgetful.</strong> By the time the model reaches word #100, it has mostly forgotten word #1. Long-range dependencies are lost.</li>
-      <li><strong>Hard to train deep.</strong> Gradients vanish or explode through long sequences.</li>
-    </ul>
-  </div>
-  <div class="ba-col after">
-    <span class="ba-label">After: Transformer (2017+)</span>
-    <h4>Solutions</h4>
-    <ul>
-      <li><strong>Fast.</strong> All words are processed in parallel. GPUs love this.</li>
-      <li><strong>Long memory.</strong> Every word can directly "look at" every other word, no matter how far apart.</li>
-      <li><strong>Scales beautifully.</strong> You can stack 100+ layers and train on trillions of words.</li>
-    </ul>
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">The whole training loop in 6 lines of PyTorch</div>
+    <p>Read this once and you'll see how simple it is in practice:</p>
   </div>
 </div>
 
+<pre><code class="language-python">import torch.nn as nn
+
+model = nn.Sequential(nn.Linear(784, 256), nn.GELU(), nn.Linear(256, 10))
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
+
+# Training loop (one batch shown)
+prediction = model(x)              # 1. forward pass
+loss = loss_fn(prediction, y)      # 2. compute loss
+loss.backward()                    # 3. backward pass (autograd!)
+opt.step()                         # 4. update weights
+opt.zero_grad()                    # reset for next batch
+</code></pre>
+
+<p>That's neural network training. Everything else in this course is variations on this theme.</p>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "The old champions: CNNs and RNNs (and where they got stuck)",
+        body: `
+<p>Before Transformers, two architectures dominated AI for a decade:</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#75706a" font-weight="600" letter-spacing="0.05em">THE OLD CHAMPIONS (2012-2017)</text>
+
+    <!-- CNN side -->
+    <g>
+      <rect x="40" y="55" width="290" height="220" rx="8" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="185" y="85" text-anchor="middle" font-size="32">🖼️</text>
+      <text x="185" y="115" text-anchor="middle" font-size="16" fill="#2d6b6b" font-weight="700">CNN — Vision</text>
+      <line x1="60" y1="130" x2="310" y2="130" stroke="#d9d3c4"/>
+      <text x="185" y="155" text-anchor="middle" font-size="13" fill="#1a1814">Looks at small image patches</text>
+      <text x="185" y="173" text-anchor="middle" font-size="13" fill="#1a1814">("convolutions")</text>
+      <text x="185" y="200" text-anchor="middle" font-size="12" fill="#75706a">Used for: photos, medical imaging,</text>
+      <text x="185" y="216" text-anchor="middle" font-size="12" fill="#75706a">face detection, self-driving</text>
+      <text x="185" y="248" text-anchor="middle" font-size="12" fill="#bd5147" font-style="italic">⚠ Hard to capture long-range patterns</text>
+      <text x="185" y="265" text-anchor="middle" font-size="12" fill="#bd5147" font-style="italic">⚠ Locked into image-shaped data</text>
+    </g>
+
+    <!-- RNN side -->
+    <g>
+      <rect x="370" y="55" width="290" height="220" rx="8" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="515" y="85" text-anchor="middle" font-size="32">📜</text>
+      <text x="515" y="115" text-anchor="middle" font-size="16" fill="#a07f30" font-weight="700">RNN/LSTM — Sequences</text>
+      <line x1="390" y1="130" x2="640" y2="130" stroke="#d9d3c4"/>
+      <text x="515" y="155" text-anchor="middle" font-size="13" fill="#1a1814">Reads one word at a time,</text>
+      <text x="515" y="173" text-anchor="middle" font-size="13" fill="#1a1814">keeps a "memory"</text>
+      <text x="515" y="200" text-anchor="middle" font-size="12" fill="#75706a">Used for: translation, speech,</text>
+      <text x="515" y="216" text-anchor="middle" font-size="12" fill="#75706a">chatbots, time series</text>
+      <text x="515" y="248" text-anchor="middle" font-size="12" fill="#bd5147" font-style="italic">⚠ Slow (sequential) — can't use GPU well</text>
+      <text x="515" y="265" text-anchor="middle" font-size="12" fill="#bd5147" font-style="italic">⚠ Forgets long-distance information</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">CNNs ruled vision; RNNs/LSTMs ruled sequences. Both had hard ceilings.</div>
+</div>
+
+<h3>🖼️ CNNs (Convolutional Neural Networks)</h3>
+
+<div class="analogy">
+  <span class="analogy-label">Like looking at a photo through a small window</span>
+  <p>A CNN slides a small "window" (called a kernel or filter) across an image, looking at one little patch at a time. The first layer sees edges and textures. Deeper layers combine those into eyes, ears, faces, scenes. CNNs are amazing at images — but they really only know how to look at <em>local</em> neighborhoods.</p>
+</div>
+
+<p><strong>The problem:</strong> CNNs only see what's nearby. To understand connections far apart in an image (or to handle anything that isn't grid-shaped), they have to be made very deep — and even then, they struggle.</p>
+
+<h3>📜 RNNs (Recurrent Neural Networks)</h3>
+
+<div class="analogy">
+  <span class="analogy-label">Like reading a book with goldfish memory</span>
+  <p>RNNs read a sequence one element at a time, updating a small "memory" along the way. By word #5, the memory has compressed everything from words #1-#4. By word #50, that compressed memory has been overwritten so many times that word #1 is mostly forgotten.</p>
+</div>
+
+<p><strong>The problem:</strong> RNNs forget. And because they read sequentially (word #2 must wait for word #1 to finish), they can't take advantage of the parallel power of modern GPUs.</p>
+
 <div class="aha">
-  <div class="aha-label">The big idea</div>
-  <h4>Get rid of recurrence entirely.</h4>
-  <p>Instead of reading word-by-word and maintaining memory, the Transformer says: <strong>let every word see every other word, all at once.</strong> Use attention to figure out which connections matter. That's it.</p>
+  <div class="aha-label">Why this matters</div>
+  <h4>Both architectures hit a wall around 2016-2017.</h4>
+  <p>People kept making them bigger and bigger, but performance plateaued. CNNs couldn't scale to gigantic models. RNNs were too slow. Researchers were ready for something completely new.</p>
+  <p>That something arrived in June 2017: the <strong>Transformer</strong>. Stay tuned for Unit 2 and 3.</p>
 </div>
 
 <p class="reading-time">5 min read</p>
@@ -291,223 +171,372 @@ def scaled_dot_product_attention(Q, K, V, mask=None):
       },
 
       {
-        title: "The components: a tour of the Transformer block",
+        title: "The roadmap: where this course will take you",
         body: `
-<p>A Transformer is built from <strong>identical blocks stacked on top of each other</strong>, like floors in a building. Most modern Transformers have between 12 and 96 of these blocks. Each block contains the same set of components — let's meet them one by one.</p>
+<p>You're about to embark on a journey through the most exciting decade in AI history. Here's the route:</p>
 
 <div class="diagram">
-  <svg viewBox="0 0 600 480" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+  <svg viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
     <defs>
-      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <marker id="rmArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
         <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
       </marker>
     </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">9 UNITS, 1 JOURNEY</text>
 
-    <!-- Input -->
-    <rect x="200" y="430" width="200" height="40" rx="4" fill="#f1ede4" stroke="#d9d3c4"/>
-    <text x="300" y="455" text-anchor="middle" font-size="14" fill="#1a1814">Input embeddings + positions</text>
+    <!-- Unit boxes -->
+    <g>
+      <rect x="20" y="60" width="200" height="60" rx="6" fill="#fff" stroke="#75706a" stroke-width="2"/>
+      <text x="120" y="85" text-anchor="middle" font-size="13" fill="#1a1814" font-weight="600">U1: Foundations</text>
+      <text x="120" y="105" text-anchor="middle" font-size="11" fill="#75706a">(you are here)</text>
 
-    <!-- Arrow to Layer Norm 1 -->
-    <line x1="300" y1="430" x2="300" y2="410" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="250" y="60" width="200" height="60" rx="6" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="350" y="85" text-anchor="middle" font-size="13" fill="#b8362c" font-weight="600">U2: Attention</text>
+      <text x="350" y="105" text-anchor="middle" font-size="11" fill="#75706a">the magic ingredient</text>
 
-    <!-- Block container -->
-    <rect x="60" y="60" width="480" height="350" rx="8" fill="none" stroke="#b8362c" stroke-width="2" stroke-dasharray="6,4"/>
-    <text x="80" y="50" font-size="13" fill="#b8362c" font-weight="600" letter-spacing="0.05em">ONE TRANSFORMER BLOCK</text>
+      <rect x="480" y="60" width="200" height="60" rx="6" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="580" y="85" text-anchor="middle" font-size="13" fill="#b8362c" font-weight="600">U3: Transformer</text>
+      <text x="580" y="105" text-anchor="middle" font-size="11" fill="#75706a">the architecture</text>
 
-    <!-- Layer Norm 1 -->
-    <rect x="200" y="370" width="200" height="35" rx="4" fill="#fff" stroke="#75706a"/>
-    <text x="300" y="392" text-anchor="middle" font-size="13" fill="#1a1814">Layer Normalization</text>
-    <line x1="300" y1="370" x2="300" y2="350" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="20" y="150" width="200" height="60" rx="6" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="120" y="175" text-anchor="middle" font-size="13" fill="#a07f30" font-weight="600">U4: NLP (BERT, GPT)</text>
+      <text x="120" y="195" text-anchor="middle" font-size="11" fill="#75706a">language tasks</text>
 
-    <!-- Multi-head attention -->
-    <rect x="160" y="290" width="280" height="60" rx="4" fill="#fff" stroke="#b8362c" stroke-width="2"/>
-    <text x="300" y="315" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="600">Multi-Head Self-Attention</text>
-    <text x="300" y="335" text-anchor="middle" font-size="11" fill="#75706a">"each word looks at every other word"</text>
+      <rect x="250" y="150" width="200" height="60" rx="6" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="350" y="175" text-anchor="middle" font-size="13" fill="#a07f30" font-weight="600">U5: Vision &amp; Speech</text>
+      <text x="350" y="195" text-anchor="middle" font-size="11" fill="#75706a">images, audio</text>
 
-    <!-- Residual 1 -->
-    <line x1="540" y1="450" x2="540" y2="270" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <line x1="540" y1="270" x2="320" y2="270" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
-    <text x="555" y="360" font-size="11" fill="#2d6b6b" font-style="italic">residual</text>
+      <rect x="480" y="150" width="200" height="60" rx="6" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="580" y="175" text-anchor="middle" font-size="13" fill="#2d6b6b" font-weight="600">U6: Generative</text>
+      <text x="580" y="195" text-anchor="middle" font-size="11" fill="#75706a">VAE, GAN, Diffusion</text>
 
-    <!-- Add 1 -->
-    <circle cx="300" cy="270" r="14" fill="#fff" stroke="#1a1814"/>
-    <text x="300" y="275" text-anchor="middle" font-size="14" fill="#1a1814" font-weight="700">+</text>
-    <line x1="300" y1="290" x2="300" y2="284" stroke="#75706a" stroke-width="1.5"/>
-    <line x1="300" y1="256" x2="300" y2="240" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="20" y="240" width="200" height="60" rx="6" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="120" y="265" text-anchor="middle" font-size="13" fill="#2d6b6b" font-weight="600">U7: Optimization</text>
+      <text x="120" y="285" text-anchor="middle" font-size="11" fill="#75706a">how we train</text>
 
-    <!-- Layer Norm 2 -->
-    <rect x="200" y="200" width="200" height="35" rx="4" fill="#fff" stroke="#75706a"/>
-    <text x="300" y="222" text-anchor="middle" font-size="13" fill="#1a1814">Layer Normalization</text>
-    <line x1="300" y1="200" x2="300" y2="180" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="250" y="240" width="200" height="60" rx="6" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="350" y="265" text-anchor="middle" font-size="13" fill="#2d6b6b" font-weight="600">U8: Scaling</text>
+      <text x="350" y="285" text-anchor="middle" font-size="11" fill="#75706a">going huge</text>
 
-    <!-- FFN -->
-    <rect x="160" y="120" width="280" height="60" rx="4" fill="#fff" stroke="#a07f30" stroke-width="2"/>
-    <text x="300" y="145" text-anchor="middle" font-size="14" fill="#a07f30" font-weight="600">Feed-Forward Network</text>
-    <text x="300" y="165" text-anchor="middle" font-size="11" fill="#75706a">"each word thinks on its own"</text>
+      <rect x="480" y="240" width="200" height="60" rx="6" fill="#fff" stroke="#75706a" stroke-width="2"/>
+      <text x="580" y="265" text-anchor="middle" font-size="13" fill="#1a1814" font-weight="600">U9: Ethics &amp; Future</text>
+      <text x="580" y="285" text-anchor="middle" font-size="11" fill="#75706a">responsibility</text>
+    </g>
 
-    <!-- Residual 2 -->
-    <line x1="540" y1="270" x2="540" y2="100" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <line x1="540" y1="100" x2="320" y2="100" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <!-- Arrows -->
+    <line x1="220" y1="90" x2="248" y2="90" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="450" y1="90" x2="478" y2="90" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="580" y1="120" x2="580" y2="148" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="478" y1="180" x2="450" y2="180" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="248" y1="180" x2="220" y2="180" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="120" y1="210" x2="120" y2="238" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="220" y1="270" x2="248" y2="270" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
+    <line x1="450" y1="270" x2="478" y2="270" stroke="#75706a" stroke-width="2" marker-end="url(#rmArr)"/>
 
-    <!-- Add 2 -->
-    <circle cx="300" cy="100" r="14" fill="#fff" stroke="#1a1814"/>
-    <text x="300" y="105" text-anchor="middle" font-size="14" fill="#1a1814" font-weight="700">+</text>
-    <line x1="300" y1="120" x2="300" y2="114" stroke="#75706a" stroke-width="1.5"/>
-    <line x1="300" y1="86" x2="300" y2="65" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-    <!-- Output -->
-    <text x="300" y="35" text-anchor="middle" font-size="13" fill="#1a1814" font-weight="600">→ next block (or output)</text>
+    <!-- End reward -->
+    <rect x="180" y="370" width="340" height="70" rx="8" fill="#f0d6d3" stroke="#b8362c" stroke-width="2"/>
+    <text x="350" y="400" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="700">🎓 You'll understand modern AI</text>
+    <text x="350" y="422" text-anchor="middle" font-size="12" fill="#1a1814">From ChatGPT internals to scaling laws</text>
   </svg>
-  <div class="diagram-caption">A single Transformer block. Modern LLMs stack dozens of these on top of each other.</div>
+  <div class="diagram-caption">Your 9-unit journey through the modern AI stack.</div>
 </div>
 
-<p>Now let's meet each component:</p>
+<h3>What you'll be able to do by the end</h3>
 
-<h3>1️⃣ Token Embeddings</h3>
-<p>Computers don't understand words — they understand numbers. <strong>Token embeddings</strong> convert each word (or part of a word) into a vector of numbers, typically 512 or 1024 long. Words with similar meanings end up with similar vectors.</p>
-
-<div class="analogy">
-  <span class="analogy-label">Think of it as</span>
-  <p>A giant lookup table where "cat" → [0.2, -0.5, 0.8, ...], "dog" → [0.3, -0.4, 0.7, ...], and "car" → [-0.6, 0.9, 0.1, ...]. The model learns these numbers during training.</p>
-</div>
-
-<h3>2️⃣ Positional Encoding</h3>
-<p>Here's a quirk: attention treats input as a <em>set</em>, not a <em>sequence</em>. If you shuffle the words "the cat sat on the mat" into "mat the on cat sat the", attention sees no difference!</p>
-
-<p>To fix this, we add a <strong>positional encoding</strong> — basically a unique "position fingerprint" — to each word's embedding. Now position #1 looks different from position #2, even if it's the same word.</p>
-
-<h3>3️⃣ Multi-Head Self-Attention <span style="color:var(--accent);">(the star of the show)</span></h3>
-<p>This is the core innovation we covered in Unit 2. Every word builds three vectors: a <strong>Query</strong> (what am I looking for?), <strong>Keys</strong> (what do I have to offer?), and <strong>Values</strong> (here's my actual content). Attention scores measure how well queries match keys, and the output is a weighted mix of values.</p>
-
-<p>"<strong>Multi-head</strong>" means we do this several times in parallel (typically 8–32 heads), each with its own perspective. One head might focus on grammar, another on meaning, another on long-range relationships.</p>
-
-<h3>4️⃣ Feed-Forward Network (FFN)</h3>
-<p>After attention has mixed information across positions, the <strong>FFN</strong> processes each position <em>independently</em>. It's a simple two-layer neural network: expand the dimension, apply a non-linear activation (usually GELU), then shrink back down.</p>
-
-<div class="analogy">
-  <span class="analogy-label">Think of attention vs FFN as</span>
-  <p><strong>Attention</strong> is like a group meeting — every word talks to every other word. <strong>FFN</strong> is like quiet reflection afterwards — each word thinks about what it just heard, on its own.</p>
-</div>
-
-<h3>5️⃣ Residual Connections (the "skip connection")</h3>
-<p>Notice in the diagram those teal dashed lines that "skip around" the components? Those are <strong>residual connections</strong>. Instead of just outputting <code>Attention(x)</code>, the block outputs <code>x + Attention(x)</code>.</p>
-
-<p><strong>Why?</strong> Two reasons:</p>
 <ul>
-  <li>It gives gradients an easy path during training (no vanishing gradients).</li>
-  <li>It lets each block learn a small <em>refinement</em> rather than re-deriving everything from scratch.</li>
+  <li>📖 <strong>Read research papers.</strong> arXiv won't be intimidating anymore.</li>
+  <li>🛠️ <strong>Build with Transformers.</strong> Use Hugging Face, fine-tune models for new tasks.</li>
+  <li>💡 <strong>Understand the news.</strong> When a new model drops, you'll know what's actually new about it.</li>
+  <li>⚖️ <strong>Make informed choices.</strong> CNN or Transformer? VAE or GAN? You'll know when each makes sense.</li>
+  <li>🌍 <strong>Think responsibly.</strong> About bias, environmental cost, deployment, and the broader impact.</li>
 </ul>
 
-<h3>6️⃣ Layer Normalization</h3>
-<p>The numbers flowing through the network can drift to extreme values, which makes training unstable. <strong>Layer normalization</strong> rescales each token's vector so its values stay in a healthy range. It's like a "thermostat" that keeps the activations at a stable temperature.</p>
+<p>Let's get started. Next up: <strong>Unit 2 — Attention</strong>, the single most important idea in modern AI.</p>
 
-<div class="callout note">
-  <div class="callout-icon">!</div>
-  <div class="callout-body">
-    <div class="callout-title">That's it — six ingredients</div>
-    <p>Token embeddings, positional encoding, multi-head attention, feed-forward network, residual connections, and layer normalization. Combine them in the pattern shown above, stack the whole block 12–96 times, and you have ChatGPT, BERT, Llama, and almost every other modern AI.</p>
-  </div>
+<p class="reading-time">3 min read</p>
+        `
+      }
+    ],
+    resources: [
+      { type: "video", title: "Neural Networks — Full Visual Series (start here!)", author: "3Blue1Brown — most beautiful intro on the internet", url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi" },
+      { type: "blog", title: "A Recipe for Training Neural Networks", author: "Andrej Karpathy", url: "https://karpathy.github.io/2019/04/25/recipe/" },
+      { type: "paper", title: "Deep Learning (Nature review article)", author: "LeCun, Bengio & Hinton, 2015", url: "https://www.nature.com/articles/nature14539" },
+      { type: "docs", title: "PyTorch Official Tutorials", author: "PyTorch Foundation", url: "https://pytorch.org/tutorials/" },
+      { type: "docs", title: "Deep Learning Book (free online)", author: "Goodfellow, Bengio & Courville", url: "https://www.deeplearningbook.org/" }
+    ]
+  },
+
+  // ==================== UNIT 2 ====================
+  {
+    id: 2,
+    title: "Attention Mechanisms",
+    shortDesc: "The single idea that changed AI. We'll demystify attention with everyday analogies before touching the math.",
+    hours: 6,
+    story: "If the Transformer is the engine of modern AI, attention is the fuel. It's a remarkably simple idea — let every part of the input look at every other part — but it solved problems that had stumped researchers for years. In this unit, we'll build up the intuition until attention feels obvious.",
+    objectives: [
+      "Explain attention to a friend using a real-life analogy.",
+      "Identify what queries, keys, and values are — without panicking.",
+      "Understand the difference between self-attention, cross-attention, and masked attention.",
+      "See why 'multi-head' attention is more powerful than 'single-head'."
+    ],
+    sections: [
+      {
+        title: "What problem does attention solve?",
+        body: `
+<p>Imagine reading this sentence:</p>
+
+<p style="text-align:center; font-style:italic; font-family:'Fraunces', serif; font-size:1.2rem; color:var(--ink); margin: 1.5rem 0;">
+"The trophy didn't fit in the suitcase because <strong>it</strong> was too big."
+</p>
+
+<p>What does <em>"it"</em> refer to? The trophy or the suitcase?</p>
+
+<p>You instantly know it's the trophy. But how? Your brain quickly looked at the words around "it", weighed which ones make sense, and concluded "trophy". You didn't read the sentence by holding all words equally in mind — you <strong>focused</strong> on the relevant ones.</p>
+
+<div class="definition">
+  <p><strong>Attention</strong> is a way for a neural network to do exactly that: when processing one piece of information, decide which <em>other</em> pieces of information are most relevant — and focus on those.</p>
 </div>
 
-<p class="reading-time">10 min read</p>
+<h3>Three more analogies to nail down the intuition</h3>
+
+<div class="analogy">
+  <span class="analogy-label">Analogy 1 — A search engine in your head</span>
+  <p>You type "best phone 2026" into Google. Google compares your query to billions of web pages and returns the most relevant ones, ranked by how well they match. Attention works the same way: each word sends out a "query" and gets back a weighted mix of the most relevant other words.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Analogy 2 — Looking around in a noisy room</span>
+  <p>You're at a wedding with 200 guests. Everyone's talking. But when your name is mentioned across the room, your ears perk up — your brain has tuned out everyone else and zeroed in on the relevant audio. That's attention: filtering signal from noise based on what matters to you.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Analogy 3 — Highlighting key sentences in a textbook</span>
+  <p>When studying for an exam, you don't memorize every sentence equally. You highlight the key ones, mark important formulas, dog-ear pages with definitions. Different sentences get different weights based on relevance. Attention does the same thing automatically, for every word in every sentence.</p>
+</div>
+
+<p class="reading-time">3 min read</p>
         `
       },
 
       {
-        title: "How they all work together: a step-by-step walkthrough",
+        title: "Queries, Keys, and Values — the search engine inside",
         body: `
-<p>Let's trace what happens when you give a Transformer the sentence: <strong>"The cat sat on the mat"</strong>.</p>
+<p>Attention works through three pieces called <strong>Query, Key, and Value</strong>. These names come from databases and information retrieval, but the idea is super simple.</p>
 
-<ol class="steps">
-  <li>
-    <strong>Tokenization</strong>
-    <p>The sentence is broken into pieces called tokens. For our example: <code>["The", "cat", "sat", "on", "the", "mat"]</code> — 6 tokens. (For longer or rarer words, tokenizers split them into subword pieces.)</p>
-  </li>
-  <li>
-    <strong>Embedding lookup</strong>
-    <p>Each token is converted to a vector by looking it up in the embedding table. Now we have 6 vectors, each with (say) 512 numbers.</p>
-  </li>
-  <li>
-    <strong>Add positional encoding</strong>
-    <p>We add a unique position vector to each embedding. Now token #1's vector is different from a hypothetical token #5's vector, even if they were the same word.</p>
-  </li>
-  <li>
-    <strong>Block 1: Multi-head attention</strong>
-    <p>For each token, we compute Query, Key, Value. Every token attends to every token. The result: each output vector is a mix of the original 6, weighted by relevance. The word "it" might end up mostly looking at "cat".</p>
-  </li>
-  <li>
-    <strong>Block 1: Add residual + Layer Norm</strong>
-    <p>We add the input back (residual) and normalize. This stabilizes training.</p>
-  </li>
-  <li>
-    <strong>Block 1: Feed-Forward Network</strong>
-    <p>Each token's vector is passed through a small MLP — independent of other tokens — to refine its representation.</p>
-  </li>
-  <li>
-    <strong>Block 1: Another residual + Layer Norm</strong>
-    <p>Same as before. Now the output of block 1 is ready.</p>
-  </li>
-  <li>
-    <strong>Repeat for blocks 2 through N</strong>
-    <p>The same six steps happen again and again. Each block builds richer, more abstract representations: lower blocks capture grammar; higher blocks capture meaning and reasoning.</p>
-  </li>
-  <li>
-    <strong>Output head</strong>
-    <p>Depending on the task: for classification, we add a small linear layer on top of one token's final vector. For generation, we predict the next token by computing probabilities over the entire vocabulary.</p>
-  </li>
-</ol>
+<div class="diagram">
+  <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <defs>
+      <marker id="qkvArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
+      </marker>
+    </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">ATTENTION = LIBRARY SEARCH</text>
 
-<div class="checkpoint">
-  <span class="checkpoint-label">Check your understanding</span>
-  <p>If a Transformer has 12 blocks, how many times does the input pass through "Multi-Head Attention + FFN"?</p>
-  <details>
-    <summary>Show answer</summary>
-    <p><strong>12 times.</strong> Each block has one attention layer and one FFN. Stacking 12 blocks means the data passes through 12 attention layers and 12 FFN layers — alternating, with residuals and layer norm between them.</p>
-  </details>
+    <!-- Query -->
+    <rect x="40" y="70" width="180" height="80" rx="8" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+    <text x="130" y="100" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="700">QUERY (Q)</text>
+    <text x="130" y="120" text-anchor="middle" font-size="12" fill="#1a1814">"What am I</text>
+    <text x="130" y="135" text-anchor="middle" font-size="12" fill="#1a1814">looking for?"</text>
+
+    <!-- Keys -->
+    <rect x="260" y="70" width="180" height="80" rx="8" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+    <text x="350" y="100" text-anchor="middle" font-size="14" fill="#a07f30" font-weight="700">KEYS (K)</text>
+    <text x="350" y="120" text-anchor="middle" font-size="12" fill="#1a1814">"Here are the labels</text>
+    <text x="350" y="135" text-anchor="middle" font-size="12" fill="#1a1814">on each book"</text>
+
+    <!-- Values -->
+    <rect x="480" y="70" width="180" height="80" rx="8" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+    <text x="570" y="100" text-anchor="middle" font-size="14" fill="#2d6b6b" font-weight="700">VALUES (V)</text>
+    <text x="570" y="120" text-anchor="middle" font-size="12" fill="#1a1814">"Here's the actual</text>
+    <text x="570" y="135" text-anchor="middle" font-size="12" fill="#1a1814">content of each book"</text>
+
+    <!-- Step 1: Q meets K -->
+    <line x1="130" y1="150" x2="200" y2="200" stroke="#75706a" stroke-width="2" marker-end="url(#qkvArr)"/>
+    <line x1="350" y1="150" x2="280" y2="200" stroke="#75706a" stroke-width="2" marker-end="url(#qkvArr)"/>
+
+    <rect x="180" y="200" width="220" height="50" rx="6" fill="#f1ede4" stroke="#75706a"/>
+    <text x="290" y="222" text-anchor="middle" font-size="13" fill="#1a1814" font-weight="600">Step 1: Compare Q with each K</text>
+    <text x="290" y="240" text-anchor="middle" font-size="11" fill="#75706a">→ scores: which book matches?</text>
+
+    <!-- Step 2: softmax -->
+    <line x1="290" y1="250" x2="290" y2="278" stroke="#75706a" stroke-width="2" marker-end="url(#qkvArr)"/>
+    <rect x="180" y="280" width="220" height="40" rx="6" fill="#f1ede4" stroke="#75706a"/>
+    <text x="290" y="305" text-anchor="middle" font-size="12" fill="#1a1814">Step 2: Convert scores → percentages (softmax)</text>
+
+    <!-- Step 3: weighted V -->
+    <line x1="400" y1="300" x2="478" y2="220" stroke="#75706a" stroke-width="2" stroke-dasharray="5,3"/>
+    <line x1="478" y1="220" x2="510" y2="160" stroke="#75706a" stroke-width="2" stroke-dasharray="5,3"/>
+
+    <rect x="430" y="200" width="240" height="50" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+    <text x="550" y="222" text-anchor="middle" font-size="13" fill="#b8362c" font-weight="600">Step 3: Weighted mix of V</text>
+    <text x="550" y="240" text-anchor="middle" font-size="11" fill="#75706a">→ the answer!</text>
+  </svg>
+  <div class="diagram-caption">Attention is just: send a query, score against keys, take a weighted mix of values.</div>
 </div>
 
-<p class="reading-time">6 min read</p>
+<div class="analogy">
+  <span class="analogy-label">The library analogy</span>
+  <p>Imagine you walk into a library and ask the librarian: <em>"I need a book about cooking pasta."</em></p>
+  <ul>
+    <li>Your <strong>query (Q)</strong> = "cooking pasta"</li>
+    <li>Each book's <strong>key (K)</strong> = its title/category label</li>
+    <li>Each book's <strong>value (V)</strong> = the actual content of the book</li>
+  </ul>
+  <p>The librarian looks at your query, compares it with each book's key (label), and gives you a weighted recommendation: 70% from "Italian Cooking", 20% from "Mediterranean Diet", 10% from "Chef's Notes". You get a smart blend of the most relevant content — not just one book.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Or: a sentence as a group of friends</span>
+  <p>Each word in a sentence is like a friend at a coffee shop. When you ask "what's the situation here?", each friend has:</p>
+  <ul>
+    <li>A <strong>query</strong>: what they want to know more about</li>
+    <li>A <strong>key</strong>: what kind of info they offer (e.g. "I know about politics")</li>
+    <li>A <strong>value</strong>: their actual opinion or info</li>
+  </ul>
+  <p>Each friend asks the others, listens most to the ones who offer relevant info, and updates their understanding accordingly. That's self-attention.</p>
+</div>
+
+<p class="reading-time">5 min read</p>
         `
       },
 
       {
-        title: "Encoder, Decoder, or both? Three flavors of Transformer",
+        title: "Self-attention vs cross-attention vs masked attention",
         body: `
-<p>The original 2017 Transformer was designed for <strong>translation</strong> (e.g. English → German). It had two halves: an encoder that reads the source sentence, and a decoder that writes the target sentence. But researchers soon realized you can use these halves separately — and three families emerged:</p>
+<p>The same Q-K-V machinery works in three different "modes". The only thing that changes is <em>where Q, K, V come from</em>, and <em>which connections are allowed</em>.</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">3 KINDS OF ATTENTION</text>
+
+    <!-- Self-attention -->
+    <g>
+      <text x="115" y="60" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="700">Self-attention</text>
+      <text x="115" y="76" text-anchor="middle" font-size="11" fill="#75706a" font-style="italic">Q,K,V from same source</text>
+
+      <rect x="40" y="100" width="150" height="50" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="115" y="125" text-anchor="middle" font-size="11" fill="#1a1814">"The cat sat..."</text>
+
+      <line x1="55" y1="160" x2="55" y2="220" stroke="#b8362c" stroke-width="1.5"/>
+      <line x1="55" y1="220" x2="175" y2="220" stroke="#b8362c" stroke-width="1.5"/>
+      <line x1="175" y1="220" x2="175" y2="160" stroke="#b8362c" stroke-width="1.5"/>
+      <text x="115" y="250" text-anchor="middle" font-size="11" fill="#75706a">Q, K, V all from</text>
+      <text x="115" y="265" text-anchor="middle" font-size="11" fill="#75706a">"the cat sat..."</text>
+
+      <text x="115" y="295" text-anchor="middle" font-size="11" fill="#1a1814" font-weight="600">Used in:</text>
+      <text x="115" y="312" text-anchor="middle" font-size="11" fill="#75706a">BERT encoder, all blocks</text>
+    </g>
+
+    <!-- Masked attention -->
+    <g>
+      <text x="350" y="60" text-anchor="middle" font-size="14" fill="#a07f30" font-weight="700">Masked self-attention</text>
+      <text x="350" y="76" text-anchor="middle" font-size="11" fill="#75706a" font-style="italic">No peeking at the future</text>
+
+      <rect x="265" y="100" width="170" height="50" rx="6" fill="#fff" stroke="#a07f30"/>
+      <text x="280" y="125" font-size="11" fill="#1a1814">▮ ▮ ▮ ▒ ▒ ▒</text>
+      <text x="350" y="142" text-anchor="middle" font-size="10" fill="#75706a">visible | hidden</text>
+
+      <line x1="280" y1="160" x2="280" y2="220" stroke="#a07f30" stroke-width="1.5"/>
+      <line x1="280" y1="220" x2="420" y2="220" stroke="#a07f30" stroke-width="1.5"/>
+
+      <text x="350" y="250" text-anchor="middle" font-size="11" fill="#75706a">Each word can only see</text>
+      <text x="350" y="265" text-anchor="middle" font-size="11" fill="#75706a">words that came BEFORE it</text>
+
+      <text x="350" y="295" text-anchor="middle" font-size="11" fill="#1a1814" font-weight="600">Used in:</text>
+      <text x="350" y="312" text-anchor="middle" font-size="11" fill="#75706a">GPT, ChatGPT (generation)</text>
+    </g>
+
+    <!-- Cross-attention -->
+    <g>
+      <text x="585" y="60" text-anchor="middle" font-size="14" fill="#2d6b6b" font-weight="700">Cross-attention</text>
+      <text x="585" y="76" text-anchor="middle" font-size="11" fill="#75706a" font-style="italic">Q from one, K,V from another</text>
+
+      <rect x="510" y="100" width="70" height="50" rx="6" fill="#fff" stroke="#2d6b6b"/>
+      <text x="545" y="125" text-anchor="middle" font-size="10" fill="#1a1814">English</text>
+      <text x="545" y="140" text-anchor="middle" font-size="10" fill="#75706a">(Q)</text>
+
+      <rect x="600" y="100" width="70" height="50" rx="6" fill="#fff" stroke="#2d6b6b"/>
+      <text x="635" y="125" text-anchor="middle" font-size="10" fill="#1a1814">Spanish</text>
+      <text x="635" y="140" text-anchor="middle" font-size="10" fill="#75706a">(K, V)</text>
+
+      <line x1="545" y1="160" x2="545" y2="200" stroke="#2d6b6b" stroke-width="1.5"/>
+      <line x1="545" y1="200" x2="635" y2="200" stroke="#2d6b6b" stroke-width="1.5"/>
+      <line x1="635" y1="200" x2="635" y2="160" stroke="#2d6b6b" stroke-width="1.5"/>
+
+      <text x="585" y="240" text-anchor="middle" font-size="11" fill="#75706a">English asks Spanish</text>
+      <text x="585" y="255" text-anchor="middle" font-size="11" fill="#75706a">"what does this mean?"</text>
+
+      <text x="585" y="295" text-anchor="middle" font-size="11" fill="#1a1814" font-weight="600">Used in:</text>
+      <text x="585" y="312" text-anchor="middle" font-size="11" fill="#75706a">Translation, T5, decoder</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Three modes of attention. Same math, different connections.</div>
+</div>
+
+<h3>🔴 Self-attention — "everyone in the room"</h3>
+
+<p>Q, K, and V all come from the <em>same</em> sequence. Every word looks at every word, including itself. This is what BERT uses, and it's what every encoder block uses.</p>
+
+<h3>🟡 Masked self-attention — "no peeking at the future"</h3>
+
+<div class="analogy">
+  <span class="analogy-label">Like a magic show with a blindfold</span>
+  <p>If you're training a model to predict the next word, you can't let it peek at the future words — that would be cheating! Masked attention puts a "blindfold" so each word can only attend to words that came <em>before</em> it. This is what GPT, Claude, and Llama use during generation.</p>
+</div>
+
+<h3>🟢 Cross-attention — "asking another sequence for help"</h3>
+
+<p>Q comes from one sequence (e.g., the words you're trying to translate <em>to</em>), and K, V come from another (e.g., the original sentence you're translating <em>from</em>). This is how encoder-decoder models like T5 work for translation.</p>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "Multi-head attention — multiple perspectives at once",
+        body: `
+<p>Single-head attention has one drawback: it can only learn <em>one kind</em> of relationship at a time. Real language has many kinds of relationships happening simultaneously.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Reading a sentence with one eye vs. four eyes</span>
+  <p>Imagine you have to understand a complex paragraph with only <em>one</em> kind of focus — say, only grammar. You'd miss the meaning, the tone, the references. But if you could look at it from 4 angles simultaneously — grammar, meaning, style, references — you'd understand it much better.</p>
+  <p>That's multi-head attention: instead of running attention once, run it 8 or 16 times in parallel, each time with different learned "perspectives". Then combine the results.</p>
+</div>
+
+<h3>What each head might learn</h3>
+
+<p>Researchers have found that different heads in trained Transformers tend to specialize:</p>
 
 <div class="applications">
   <div class="app-grid">
     <div class="app-card">
-      <span class="app-icon">📖</span>
-      <strong>Encoder-only</strong>
-      <p><strong>Reads and understands.</strong> Used for classification, search, and embedding. Famous example: BERT.</p>
+      <span class="app-icon">📐</span>
+      <strong>Grammar head</strong>
+      <p>Connects subjects to verbs, modifiers to the words they modify.</p>
     </div>
     <div class="app-card">
-      <span class="app-icon">✍️</span>
-      <strong>Decoder-only</strong>
-      <p><strong>Writes text.</strong> Generates one token at a time. Famous examples: GPT-4, Claude, Llama.</p>
+      <span class="app-icon">🔗</span>
+      <strong>Coreference head</strong>
+      <p>Links pronouns ("it", "they") back to the nouns they refer to.</p>
     </div>
     <div class="app-card">
-      <span class="app-icon">🔄</span>
-      <strong>Encoder-Decoder</strong>
-      <p><strong>Reads then writes.</strong> Best for translation, summarization. Examples: T5, original Transformer.</p>
+      <span class="app-icon">📍</span>
+      <strong>Position head</strong>
+      <p>Pays attention to the previous word, or the word two spots before.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">💡</span>
+      <strong>Topic head</strong>
+      <p>Connects words about the same theme — even far apart.</p>
     </div>
   </div>
 </div>
 
-<p>The architectures look slightly different:</p>
-
-<ul>
-  <li><strong>Encoder-only</strong> uses regular self-attention — every token sees every other token, in both directions.</li>
-  <li><strong>Decoder-only</strong> uses <em>masked</em> (causal) self-attention — each token only sees the tokens <em>before</em> it. This is how it generates text one word at a time.</li>
-  <li><strong>Encoder-decoder</strong> uses both, plus an extra "cross-attention" layer where the decoder looks at the encoder's output.</li>
-</ul>
-
-<div class="callout intuition">
-  <div class="callout-icon">i</div>
+<div class="callout note">
+  <div class="callout-icon">!</div>
   <div class="callout-body">
-    <div class="callout-title">Why "masked" attention?</div>
-    <p>If you're training a model to predict the next word, it would be cheating to let it see future words! Masking forces the model to predict each word using only the words that came before — exactly what we want for text generation.</p>
+    <div class="callout-title">No one tells the heads what to specialize in</div>
+    <p>The model figures it out on its own during training. Researchers later <em>discovered</em> these specializations by inspecting the attention patterns. This is part of what makes Transformers feel a bit magical: useful structure emerges from learning, not from hand-coded rules.</p>
   </div>
 </div>
 
@@ -516,112 +545,59 @@ def scaled_dot_product_attention(Q, K, V, mask=None):
       },
 
       {
-        title: "The math (now that you understand the picture)",
+        title: "OK, now the math (with a friendly translation)",
         body: `
-<p>Now that the architecture makes intuitive sense, the equations should feel like notation, not magic. Here are the key ones:</p>
-
-<h3>The attention operation</h3>
-<p>Given queries $Q$, keys $K$, and values $V$:</p>
+<p>Here's the famous attention equation. Don't panic — we'll translate every symbol:</p>
 
 <p>$$\\text{Attention}(Q, K, V) = \\text{softmax}\\!\\left( \\frac{QK^\\top}{\\sqrt{d_k}} \\right) V$$</p>
 
-<p>The $QK^\\top$ computes how well each query matches each key. Dividing by $\\sqrt{d_k}$ keeps the numbers from blowing up. Softmax converts scores to probabilities. Multiplying by $V$ gives the weighted output.</p>
+<h3>Reading it left to right</h3>
 
-<h3>The Feed-Forward Network</h3>
-<p>For each token's vector $\\mathbf{x}$:</p>
+<ul>
+  <li><strong>$QK^\\top$</strong>: How well does each query match each key? (a similarity score for every Q-K pair)</li>
+  <li><strong>÷ $\\sqrt{d_k}$</strong>: A small scaling adjustment to prevent the numbers from getting too extreme.</li>
+  <li><strong>softmax(...)</strong>: Convert raw scores into clean probabilities that sum to 1 (so they're easy to interpret as "weights").</li>
+  <li><strong>... × V</strong>: Use those probabilities to take a weighted average of the values. This is the final output.</li>
+</ul>
 
-<p>$$\\text{FFN}(\\mathbf{x}) = W_2 \\, \\text{GELU}(W_1 \\mathbf{x} + \\mathbf{b}_1) + \\mathbf{b}_2$$</p>
-
-<p>It's just a 2-layer MLP. The intermediate dimension is usually 4× larger than the model dimension (e.g., 512 → 2048 → 512).</p>
-
-<h3>The residual + layer-norm pattern</h3>
-<p>Modern Transformers use the "pre-norm" style:</p>
-
-<p>$$\\mathbf{x} \\leftarrow \\mathbf{x} + \\text{Attention}(\\text{LayerNorm}(\\mathbf{x}))$$</p>
-<p>$$\\mathbf{x} \\leftarrow \\mathbf{x} + \\text{FFN}(\\text{LayerNorm}(\\mathbf{x}))$$</p>
-
-<p>You normalize <em>before</em> the operation, not after. This is more stable when stacking many blocks.</p>
-
-<h3>Sinusoidal positional encoding (the original recipe)</h3>
-<p>$$PE_{(p, 2i)} = \\sin\\!\\left( \\frac{p}{10000^{2i/d}} \\right), \\quad PE_{(p, 2i+1)} = \\cos\\!\\left( \\frac{p}{10000^{2i/d}} \\right)$$</p>
-
-<p>For each position $p$ and each dimension $i$, compute a sine or cosine value at a particular frequency. Different frequencies create unique "fingerprints" that the model learns to interpret.</p>
-
-<div class="callout note">
-  <div class="callout-icon">!</div>
-  <div class="callout-body">
-    <div class="callout-title">Modern alternatives</div>
-    <p>Modern LLMs (Llama, GPT-NeoX) often use <strong>RoPE</strong> (Rotary Position Embedding), which rotates query and key vectors instead of adding a position vector. It generalizes better to long sequences.</p>
-  </div>
+<div class="analogy">
+  <span class="analogy-label">In one sentence</span>
+  <p>"For each query, score how well it matches each key, turn scores into percentages, then take a percentage-weighted mix of the values."</p>
 </div>
 
-<p class="reading-time">5 min read</p>
-        `
-      },
-
-      {
-        title: "Building a Transformer block in PyTorch",
-        body: `
-<p>Here's the entire Transformer block we just walked through, in about 25 lines of code. Read it slowly — every line maps to something we discussed.</p>
+<h3>And in code</h3>
 
 <pre><code class="language-python">import torch
-import torch.nn as nn
+import torch.nn.functional as F
 
-class TransformerBlock(nn.Module):
-    """
-    A single Transformer block: attention + FFN, with residuals and layer norm.
-    Modern 'pre-norm' style: normalize before each sub-layer.
-    """
-    def __init__(self, d_model=512, n_heads=8, d_ff=2048, dropout=0.1):
-        super().__init__()
-        # Multi-head attention: 8 heads, each looking at the input differently
-        self.attn = nn.MultiheadAttention(
-            d_model, n_heads, dropout=dropout, batch_first=True
-        )
+def attention(Q, K, V, mask=None):
+    # Q, K, V have shape (batch, seq_len, dim)
+    d_k = Q.size(-1)
 
-        # Feed-forward network: expand → activate → shrink back
-        self.ffn = nn.Sequential(
-            nn.Linear(d_model, d_ff),     # 512 → 2048
-            nn.GELU(),                    # non-linear activation
-            nn.Dropout(dropout),
-            nn.Linear(d_ff, d_model),     # 2048 → 512
-        )
+    # Step 1: similarity scores
+    scores = torch.matmul(Q, K.transpose(-2, -1)) / (d_k ** 0.5)
 
-        # Two layer norms (one before attention, one before FFN)
-        self.ln1 = nn.LayerNorm(d_model)
-        self.ln2 = nn.LayerNorm(d_model)
-        self.dropout = nn.Dropout(dropout)
+    # Optional masking (for masked attention)
+    if mask is not None:
+        scores = scores.masked_fill(mask == 0, float('-inf'))
 
-    def forward(self, x, attn_mask=None):
-        # Sub-layer 1: Attention with residual connection
-        h = self.ln1(x)                                # normalize first
-        attn_out, _ = self.attn(h, h, h, attn_mask=attn_mask, need_weights=False)
-        x = x + self.dropout(attn_out)                 # ADD residual
+    # Step 2: convert to weights via softmax
+    weights = F.softmax(scores, dim=-1)
 
-        # Sub-layer 2: FFN with residual connection
-        h = self.ln2(x)                                # normalize first
-        x = x + self.dropout(self.ffn(h))              # ADD residual
+    # Step 3: weighted sum of values
+    output = torch.matmul(weights, V)
 
-        return x
-
-
-# Use it: stack 6 blocks to make a tiny Transformer
-model = nn.Sequential(*[TransformerBlock() for _ in range(6)])
-
-# Pretend input: batch of 2 sentences, each 10 tokens long, d_model = 512
-x = torch.randn(2, 10, 512)
-output = model(x)   # same shape: (2, 10, 512)
-print(output.shape)  # torch.Size([2, 10, 512])
+    return output, weights
 </code></pre>
 
-<p>That's it. Stack a dozen of these blocks, prepend a token-embedding + positional-encoding layer, append a task-specific head, and you have the foundation of a real LLM.</p>
+<p>That's the entire attention mechanism in 8 lines. The thing that changed AI forever is, mathematically, surprisingly compact.</p>
 
 <div class="checkpoint">
   <span class="checkpoint-label">Check your understanding</span>
-  <p>In the code above, <code>self.attn(h, h, h, ...)</code> passes the same tensor <code>h</code> three times. Why?</p>
+  <p>If a sentence has 10 words and we're computing attention, how many Q-K similarity scores do we compute in total?</p>
   <details>
     <summary>Show answer</summary>
-    <p>Because this is <strong>self-attention</strong>: the queries, keys, and values all come from the same input sequence. If we were doing cross-attention (in an encoder-decoder model), we'd pass the encoder's output for the keys and values, and the decoder's input for the queries.</p>
+    <p><strong>100 scores</strong> (10 × 10). Each of the 10 queries is compared with each of the 10 keys. This is why standard attention is "$O(n^2)$" — quadratic in the sequence length. For very long sequences, this becomes the dominant cost.</p>
   </details>
 </div>
 
@@ -630,186 +606,1204 @@ print(output.shape)  # torch.Size([2, 10, 512])
       },
 
       {
-        title: "🚀 Pushing the boundary: what changed because of Transformers",
+        title: "🚀 Why attention was a big deal",
         body: `
-<p>The Transformer didn't just improve a few benchmarks — it caused a paradigm shift in AI. Here's what became possible after 2017:</p>
+<p>Attention wasn't just an incremental improvement — it changed what was possible in AI. Here's why:</p>
+
+<div class="before-after">
+  <div class="ba-col before">
+    <span class="ba-label">Before attention (RNN era)</span>
+    <h4>Limitations</h4>
+    <ul>
+      <li>🐌 Slow — sequential processing, GPU-unfriendly</li>
+      <li>🤯 Forgetful — long-range dependencies lost</li>
+      <li>📉 Hard to scale to very large models</li>
+      <li>🔧 Each task needed custom architecture</li>
+    </ul>
+  </div>
+  <div class="ba-col after">
+    <span class="ba-label">After attention (Transformer era)</span>
+    <h4>Capabilities</h4>
+    <ul>
+      <li>⚡ Fast — fully parallel, GPU-loving</li>
+      <li>🧠 Long memory — every token sees every token</li>
+      <li>📈 Scales to trillions of parameters smoothly</li>
+      <li>🎯 One architecture for everything (text, vision, audio)</li>
+    </ul>
+  </div>
+</div>
+
+<h3>What attention unlocked</h3>
 
 <div class="applications">
-  <h4>Real products you use, all powered by Transformers</h4>
   <div class="app-grid">
     <div class="app-card">
       <span class="app-icon">💬</span>
-      <strong>ChatGPT, Claude, Gemini</strong>
-      <p>Conversational AI that can write essays, code, and answer complex questions. All decoder-only Transformers.</p>
+      <strong>Modern chatbots</strong>
+      <p>ChatGPT, Claude, Gemini — all built on attention.</p>
     </div>
     <div class="app-card">
-      <span class="app-icon">🌍</span>
-      <strong>Google Translate</strong>
-      <p>Migrated to Transformer-based models around 2017–2020, giving a huge jump in translation quality.</p>
+      <span class="app-icon">🌐</span>
+      <strong>Better translation</strong>
+      <p>Google Translate's quality leap came from attention-based models.</p>
     </div>
     <div class="app-card">
-      <span class="app-icon">👨‍💻</span>
-      <strong>GitHub Copilot, Cursor</strong>
-      <p>AI code assistants that complete your code in real time. Decoder Transformers fine-tuned on code.</p>
+      <span class="app-icon">📚</span>
+      <strong>Long-context understanding</strong>
+      <p>Models that can read entire books and answer questions about them.</p>
     </div>
     <div class="app-card">
       <span class="app-icon">🎨</span>
-      <strong>DALL·E, Midjourney, Stable Diffusion</strong>
-      <p>Image generators. The text-to-image part uses Transformers; some also use Transformers in the image-generation core.</p>
-    </div>
-    <div class="app-card">
-      <span class="app-icon">🎤</span>
-      <strong>Whisper, Siri, Alexa</strong>
-      <p>Speech recognition and assistants. Whisper (OpenAI) is a Transformer trained on 680,000 hours of audio.</p>
-    </div>
-    <div class="app-card">
-      <span class="app-icon">🔍</span>
-      <strong>Google Search</strong>
-      <p>Uses BERT (an encoder Transformer) to better understand the meaning of your queries since 2019.</p>
-    </div>
-    <div class="app-card">
-      <span class="app-icon">🧬</span>
-      <strong>AlphaFold (protein folding)</strong>
-      <p>DeepMind's revolutionary protein structure prediction model — yes, also a Transformer.</p>
-    </div>
-    <div class="app-card">
-      <span class="app-icon">📷</span>
-      <strong>Vision Transformers (ViT)</strong>
-      <p>Image classification, medical imaging, self-driving — all applying Transformers to vision (Unit 5).</p>
+      <strong>Cross-modal AI</strong>
+      <p>Models like CLIP that connect text and images use attention to bridge modalities.</p>
     </div>
   </div>
 </div>
 
-<h3>Why did Transformers win so completely?</h3>
-<ul>
-  <li><strong>They scale.</strong> Doubling parameters and data reliably improves performance — a property called "scaling laws". RNNs hit a ceiling.</li>
-  <li><strong>They're parallel.</strong> Modern GPUs and TPUs are built for parallel matrix multiplication. Transformers are essentially nothing but matrix multiplications.</li>
-  <li><strong>They're general-purpose.</strong> The exact same architecture handles text, images, audio, video, code, proteins — anything you can turn into a sequence of tokens.</li>
-  <li><strong>They support transfer learning.</strong> Pre-train once on huge data, fine-tune for any task. This is now the default workflow in AI.</li>
-</ul>
-
 <div class="aha">
-  <div class="aha-label">The takeaway</div>
-  <h4>One architecture to (almost) rule them all.</h4>
-  <p>Before the Transformer, every problem in AI had its own specialized architecture: CNNs for images, RNNs for text, separate models for speech, etc. After 2017, the Transformer gradually replaced or absorbed most of them.</p>
-  <p><strong>If you understand the Transformer, you understand the architectural backbone of modern AI.</strong></p>
+  <div class="aha-label">The big takeaway</div>
+  <h4>Attention is the heart of modern AI.</h4>
+  <p>Once researchers had attention, they had a single, scalable, parallel-friendly mechanism that could handle <em>any</em> kind of sequence. The Transformer (Unit 3) is essentially "attention, packaged up nicely with some helper components". Everything afterwards — BERT, GPT, ViT, Whisper — is variations on this theme.</p>
+  <p>You're now ready for Unit 3, where we'll see how attention is wrapped into the full Transformer architecture. ☕</p>
 </div>
 
-<p class="reading-time">5 min read</p>
+<p class="reading-time">4 min read</p>
         `
       }
     ],
     resources: [
       { type: "paper", title: "Attention Is All You Need (the original paper)", author: "Vaswani et al., 2017 — arXiv:1706.03762", url: "https://arxiv.org/abs/1706.03762" },
-      { type: "blog", title: "The Illustrated Transformer (must-read visual guide)", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/" },
-      { type: "video", title: "Let's build GPT: from scratch, in code, spelled out", author: "Andrej Karpathy (YouTube, free)", url: "https://www.youtube.com/watch?v=kCc8FmEb1nY" },
-      { type: "video", title: "But what is a GPT? Visual intro to Transformers", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=wjZofJX0v4M" },
-      { type: "blog", title: "The Annotated Transformer (paper with PyTorch code line-by-line)", author: "Harvard NLP Group", url: "https://nlp.seas.harvard.edu/annotated-transformer/" },
-      { type: "paper", title: "RoFormer: Rotary Position Embedding (modern positional encoding)", author: "Su et al., 2021 — arXiv:2104.09864", url: "https://arxiv.org/abs/2104.09864" }
+      { type: "video", title: "Attention in transformers, visually explained (highly recommended)", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=eMlx5fFNoYc" },
+      { type: "blog", title: "The Illustrated Transformer", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/" },
+      { type: "video", title: "Stanford CS25: Transformers United (free lecture series)", author: "Stanford University", url: "https://web.stanford.edu/class/cs25/" },
+      { type: "blog", title: "The Annotated Transformer", author: "Harvard NLP Group", url: "https://nlp.seas.harvard.edu/annotated-transformer/" }
     ]
   },
 
-  // ==================== UNIT 4 ====================
+  // ==================== UNIT 3 ====================
   {
-    id: 4,
-    title: "Transformers in NLP: BERT, GPT, T5",
-    shortDesc: "How encoder-only, decoder-only, and encoder-decoder Transformers reshaped natural language processing.",
+    id: 3,
+    title: "Transformer Architecture",
+    shortDesc: "The architecture behind ChatGPT, Google Translate, and most modern AI. Don't worry — we'll start from zero.",
     hours: 6,
+    story: "Picture this: it's 2017. AI can translate sentences, but badly. It can recognize images, but slowly. Then eight researchers at Google publish a 15-page paper. Within five years, that paper will power ChatGPT, change Google Search, win Nobel-adjacent prizes for protein folding, and turn AI into a household word. The paper introduced the Transformer. This is its story — and yours, if you stick around.",
     objectives: [
-      "Explain the masked-language-model and next-sentence-prediction objectives of BERT.",
-      "Describe the auto-regressive language-modeling objective behind the GPT series.",
-      "Compare the pre-train-then-fine-tune paradigm with prompting and in-context learning.",
-      "Implement a simple text classification pipeline using a pre-trained Transformer."
+      "Explain a Transformer to your non-technical friend in two sentences.",
+      "Recognize the six 'Lego pieces' that make up a Transformer.",
+      "Trace what happens when you type a sentence into ChatGPT.",
+      "Tell the difference between BERT-style and GPT-style Transformers.",
+      "Spot Transformers everywhere in the apps you use daily."
     ],
     sections: [
       {
-        title: "The Pre-Train / Fine-Tune Paradigm",
+        title: "Wait, what's a Transformer?",
         body: `
-<p>The Transformer's most consequential cultural impact in NLP came from a simple recipe popularized by BERT (2018) and GPT (2018):</p>
+<p>Let's start with the simplest possible answer.</p>
 
-<ol>
-  <li><strong>Pre-train</strong> a large Transformer on enormous unlabeled text using a self-supervised objective.</li>
-  <li><strong>Fine-tune</strong> on a small labeled dataset for the target task — or, with very large models, simply <em>prompt</em> the model with a few examples.</li>
-</ol>
+<div class="definition">
+  <p>A <strong>Transformer</strong> is a kind of AI model that's really, really good at understanding sequences — like sentences, conversations, even code. It's the engine inside ChatGPT, Claude, Google Translate, and basically every AI you've heard of recently.</p>
+</div>
 
-<p>This decouples expensive representation learning from cheap task adaptation, and it is now the default workflow for almost every NLP system in production.</p>
-        `
-      },
-      {
-        title: "BERT: Encoder-Only, Bidirectional",
-        body: `
-<p><strong>BERT (Bidirectional Encoder Representations from Transformers)</strong> uses only the Transformer encoder. Its key training objective is the <strong>Masked Language Model (MLM)</strong>: 15% of input tokens are randomly replaced with <code>[MASK]</code>, and the model must predict the originals from <em>both</em> left and right context.</p>
+<p>That's it. That's the definition. The rest of this unit just unpacks it.</p>
 
-<p>$$\\mathcal{L}_{\\text{MLM}} = -\\sum_{i \\in \\mathcal{M}} \\log p(x_i \\mid \\mathbf{x}_{\\setminus \\mathcal{M}})$$</p>
+<h3>Three ways to think about what a Transformer does</h3>
 
-<p>where $\\mathcal{M}$ is the set of masked positions. A second objective, Next Sentence Prediction (NSP), was later shown to be largely redundant and was dropped by RoBERTa.</p>
+<div class="analogy">
+  <span class="analogy-label">Analogy 1 — A reader with super-attention</span>
+  <p>Imagine someone reading a long book. As they read each word, they instantly remember <em>every other word</em> they've seen, and figure out which ones matter for understanding the current word. That's a Transformer. It reads, but it never forgets, and it's always making connections.</p>
+</div>
 
-<p>BERT excels at <em>understanding</em> tasks: classification, named-entity recognition, question answering, sentence-pair similarity. It produces rich contextual embeddings but is not designed to generate text.</p>
+<div class="analogy">
+  <span class="analogy-label">Analogy 2 — A roomful of people</span>
+  <p>Imagine 10 people in a room. Each one has something to say. Instead of taking turns one by one, they all turn to each other simultaneously and figure out: "who should I listen to most carefully?" Some pay attention to person #2, some to person #7. Everyone listens, weighs, and updates their understanding — all at once. That's how a Transformer processes words.</p>
+</div>
 
-<pre><code class="language-python">from transformers import AutoTokenizer, AutoModelForSequenceClassification
-import torch
-
-tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
-model = AutoModelForSequenceClassification.from_pretrained(
-    "bert-base-uncased", num_labels=3
-)
-
-inputs = tokenizer("This course is genuinely excellent.",
-                   return_tensors="pt", padding=True, truncation=True)
-with torch.no_grad():
-    logits = model(**inputs).logits
-predicted_class = logits.argmax(dim=-1).item()
-</code></pre>
-        `
-      },
-      {
-        title: "GPT: Decoder-Only, Auto-Regressive",
-        body: `
-<p>The <strong>GPT (Generative Pre-trained Transformer)</strong> family uses only the Transformer decoder with masked self-attention. Its objective is plain <strong>next-token prediction</strong>:</p>
-
-<p>$$\\mathcal{L}_{\\text{LM}} = -\\sum_{t=1}^{T} \\log p(x_t \\mid x_{<t})$$</p>
-
-<p>This single objective, when scaled to billions of parameters and trillions of tokens, gave rise to <em>emergent</em> abilities: in-context learning, chain-of-thought reasoning, and competitive performance across tasks the model was never explicitly trained on.</p>
+<div class="analogy">
+  <span class="analogy-label">Analogy 3 — Group chat with smart highlighting</span>
+  <p>Open WhatsApp. You're in a group of 50 people. Someone replies "yeah, that one" — and you instantly need to know <em>which message</em> they're replying to. Your brain scrolls back, finds the right message, and connects them. A Transformer does this for every word in a sentence, instantly, in parallel.</p>
+</div>
 
 <div class="callout intuition">
   <div class="callout-icon">i</div>
   <div class="callout-body">
-    <div class="callout-title">From fine-tuning to prompting</div>
-    <p>BERT-era NLP <em>added a head</em> for each task. GPT-3 and beyond showed that for sufficiently large models, you can <em>describe</em> the task in the prompt and get useful outputs without any gradient updates — a capability called <strong>in-context learning</strong>.</p>
+    <div class="callout-title">The one-sentence summary</div>
+    <p>A Transformer is a neural network that figures out which parts of an input matter to which other parts — and uses that to understand or generate text, images, or code.</p>
   </div>
 </div>
+
+<p class="reading-time">3 min read</p>
         `
       },
-      {
-        title: "T5 and the Encoder-Decoder Renaissance",
-        body: `
-<p><strong>T5 (Text-to-Text Transfer Transformer)</strong> reframed every NLP task as <em>text-to-text</em>: the input is a string ("translate English to German: ...") and the output is a string. With this unification, a single model architecture and a single loss handle classification, translation, summarization, and question answering.</p>
 
-<p>Its pre-training objective is <strong>span corruption</strong>: contiguous spans of tokens are replaced with sentinel markers, and the encoder-decoder must reconstruct them. T5 demonstrated that encoder-decoder Transformers remain competitive even in the era of giant decoder-only models, especially for conditional generation tasks.</p>
+      {
+        title: "Why did anyone need a new architecture?",
+        body: `
+<p>Quick story time.</p>
+
+<p>Before 2017, when AI tried to understand a sentence like <em>"The cat that the dog chased ran away"</em>, it read the words one at a time, left to right, and tried to remember everything as it went.</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <defs>
+      <marker id="arrow1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
+      </marker>
+    </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#75706a" font-weight="600" letter-spacing="0.05em">RNN: ONE WORD AT A TIME (slow, forgets)</text>
+
+    <!-- Brain icon and words flowing -->
+    <g>
+      <rect x="40" y="60" width="80" height="50" rx="6" fill="#fff" stroke="#75706a"/>
+      <text x="80" y="92" text-anchor="middle" font-size="14" fill="#1a1814">"The"</text>
+
+      <rect x="140" y="60" width="80" height="50" rx="6" fill="#fff" stroke="#75706a"/>
+      <text x="180" y="92" text-anchor="middle" font-size="14" fill="#1a1814">"cat"</text>
+
+      <rect x="240" y="60" width="80" height="50" rx="6" fill="#fff" stroke="#75706a"/>
+      <text x="280" y="92" text-anchor="middle" font-size="14" fill="#1a1814">"that"</text>
+
+      <rect x="340" y="60" width="80" height="50" rx="6" fill="#fff" stroke="#75706a"/>
+      <text x="380" y="92" text-anchor="middle" font-size="14" fill="#1a1814">"the"</text>
+
+      <rect x="440" y="60" width="80" height="50" rx="6" fill="#fff" stroke="#75706a"/>
+      <text x="480" y="92" text-anchor="middle" font-size="14" fill="#1a1814">"dog"</text>
+
+      <rect x="540" y="60" width="80" height="50" rx="6" fill="#f1ede4" stroke="#75706a" stroke-dasharray="4,3"/>
+      <text x="580" y="92" text-anchor="middle" font-size="14" fill="#75706a">"..."</text>
+
+      <line x1="120" y1="85" x2="138" y2="85" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow1)"/>
+      <line x1="220" y1="85" x2="238" y2="85" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow1)"/>
+      <line x1="320" y1="85" x2="338" y2="85" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow1)"/>
+      <line x1="420" y1="85" x2="438" y2="85" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow1)"/>
+      <line x1="520" y1="85" x2="538" y2="85" stroke="#75706a" stroke-width="1.5" marker-end="url(#arrow1)"/>
+    </g>
+
+    <!-- Memory bar -->
+    <rect x="40" y="140" width="580" height="30" rx="4" fill="#f1ede4" stroke="#d9d3c4"/>
+    <text x="50" y="160" font-size="12" fill="#75706a">Memory:</text>
+    <text x="105" y="160" font-size="12" fill="#1a1814">"The"</text>
+    <text x="155" y="160" font-size="12" fill="#1a1814">"...cat"</text>
+    <text x="220" y="160" font-size="12" fill="#1a1814">"...that"</text>
+    <text x="295" y="160" font-size="12" fill="#75706a">(getting fuzzy)</text>
+    <text x="430" y="160" font-size="12" fill="#bd5147" font-style="italic">(forgot "The")</text>
+
+    <text x="350" y="200" text-anchor="middle" font-size="13" fill="#75706a" font-style="italic">By word #20, the model has forgotten the start of the sentence</text>
+  </svg>
+  <div class="diagram-caption">How RNNs (the old way) read sequences — one word at a time, with a single memory that fades.</div>
+</div>
+
+<p>This was a problem for two big reasons:</p>
+
+<div class="before-after">
+  <div class="ba-col before">
+    <span class="ba-label">😩 Problem 1: Too slow</span>
+    <h4>Can't use modern hardware</h4>
+    <p>GPUs are amazing at doing many things in parallel. But if you have to wait for word #1 to finish before starting word #2, the GPU sits idle most of the time. Like having a Ferrari but only driving in first gear.</p>
+  </div>
+  <div class="ba-col before">
+    <span class="ba-label">🤯 Problem 2: Forgetful</span>
+    <h4>Long sentences = lost context</h4>
+    <p>By the time the model reaches word #50, it has mostly forgotten word #1. So in <em>"The cat... ran away"</em>, the model can't link "ran away" back to "the cat" anymore.</p>
+  </div>
+</div>
+
+<div class="aha">
+  <div class="aha-label">The aha moment</div>
+  <h4>What if we don't read in order at all?</h4>
+  <p>The Transformer asked a strange question: <strong>what if every word could see every other word, all at the same time?</strong></p>
+  <p>No more reading left-to-right. No more single memory bar that gets fuzzy. Every word looks at every word, in parallel. The GPU loves this. And nothing gets forgotten.</p>
+</div>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="600" letter-spacing="0.05em">TRANSFORMER: ALL WORDS LOOK AT ALL WORDS, AT ONCE</text>
+
+    <!-- Words at top -->
+    <g>
+      <rect x="80" y="60" width="70" height="40" rx="6" fill="#fff" stroke="#b8362c"/>
+      <text x="115" y="85" text-anchor="middle" font-size="13" fill="#1a1814">"The"</text>
+
+      <rect x="180" y="60" width="70" height="40" rx="6" fill="#fff" stroke="#b8362c"/>
+      <text x="215" y="85" text-anchor="middle" font-size="13" fill="#1a1814">"cat"</text>
+
+      <rect x="280" y="60" width="70" height="40" rx="6" fill="#fff" stroke="#b8362c"/>
+      <text x="315" y="85" text-anchor="middle" font-size="13" fill="#1a1814">"sat"</text>
+
+      <rect x="380" y="60" width="70" height="40" rx="6" fill="#fff" stroke="#b8362c"/>
+      <text x="415" y="85" text-anchor="middle" font-size="13" fill="#1a1814">"on"</text>
+
+      <rect x="480" y="60" width="70" height="40" rx="6" fill="#fff" stroke="#b8362c"/>
+      <text x="515" y="85" text-anchor="middle" font-size="13" fill="#1a1814">"the"</text>
+
+      <rect x="580" y="60" width="70" height="40" rx="6" fill="#fff" stroke="#b8362c"/>
+      <text x="615" y="85" text-anchor="middle" font-size="13" fill="#1a1814">"mat"</text>
+    </g>
+
+    <!-- Connection lines (lots of them, suggesting "every-to-every") -->
+    <g stroke="#b8362c" stroke-opacity="0.25" stroke-width="1" fill="none">
+      <line x1="115" y1="100" x2="215" y2="200"/>
+      <line x1="115" y1="100" x2="315" y2="200"/>
+      <line x1="115" y1="100" x2="415" y2="200"/>
+      <line x1="115" y1="100" x2="515" y2="200"/>
+      <line x1="115" y1="100" x2="615" y2="200"/>
+      <line x1="215" y1="100" x2="115" y2="200"/>
+      <line x1="215" y1="100" x2="315" y2="200"/>
+      <line x1="215" y1="100" x2="415" y2="200"/>
+      <line x1="215" y1="100" x2="515" y2="200"/>
+      <line x1="215" y1="100" x2="615" y2="200"/>
+      <line x1="315" y1="100" x2="115" y2="200"/>
+      <line x1="315" y1="100" x2="215" y2="200"/>
+      <line x1="315" y1="100" x2="415" y2="200"/>
+      <line x1="315" y1="100" x2="515" y2="200"/>
+      <line x1="315" y1="100" x2="615" y2="200"/>
+      <line x1="415" y1="100" x2="115" y2="200"/>
+      <line x1="415" y1="100" x2="215" y2="200"/>
+      <line x1="415" y1="100" x2="315" y2="200"/>
+      <line x1="415" y1="100" x2="515" y2="200"/>
+      <line x1="415" y1="100" x2="615" y2="200"/>
+      <line x1="515" y1="100" x2="115" y2="200"/>
+      <line x1="515" y1="100" x2="215" y2="200"/>
+      <line x1="515" y1="100" x2="315" y2="200"/>
+      <line x1="515" y1="100" x2="415" y2="200"/>
+      <line x1="515" y1="100" x2="615" y2="200"/>
+      <line x1="615" y1="100" x2="115" y2="200"/>
+      <line x1="615" y1="100" x2="215" y2="200"/>
+      <line x1="615" y1="100" x2="315" y2="200"/>
+      <line x1="615" y1="100" x2="415" y2="200"/>
+      <line x1="615" y1="100" x2="515" y2="200"/>
+    </g>
+
+    <!-- Words at bottom (output) -->
+    <g>
+      <rect x="80" y="200" width="70" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="115" y="225" text-anchor="middle" font-size="13" fill="#1a1814">"The"</text>
+
+      <rect x="180" y="200" width="70" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="215" y="225" text-anchor="middle" font-size="13" fill="#1a1814">"cat"</text>
+
+      <rect x="280" y="200" width="70" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="315" y="225" text-anchor="middle" font-size="13" fill="#1a1814">"sat"</text>
+
+      <rect x="380" y="200" width="70" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="415" y="225" text-anchor="middle" font-size="13" fill="#1a1814">"on"</text>
+
+      <rect x="480" y="200" width="70" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="515" y="225" text-anchor="middle" font-size="13" fill="#1a1814">"the"</text>
+
+      <rect x="580" y="200" width="70" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c"/>
+      <text x="615" y="225" text-anchor="middle" font-size="13" fill="#1a1814">"mat"</text>
+    </g>
+
+    <text x="350" y="270" text-anchor="middle" font-size="13" fill="#75706a" font-style="italic">Every word looks at every word. Nothing is forgotten. All in parallel.</text>
+  </svg>
+  <div class="diagram-caption">How Transformers process sequences — every word "sees" every other word, simultaneously.</div>
+</div>
+
+<p class="reading-time">5 min read</p>
         `
       },
-      {
-        title: "Modern Practice: Prompting, Instruction Tuning, RLHF",
-        body: `
-<p>Today's large language models combine three training stages:</p>
 
-<ol>
-  <li><strong>Pre-training</strong> on web-scale text via next-token prediction.</li>
-  <li><strong>Instruction fine-tuning</strong> on curated (instruction, response) pairs to teach helpful behavior.</li>
-  <li><strong>Preference optimization</strong> — RLHF, DPO, or related methods — to align outputs with human preferences.</li>
+      {
+        title: "The 6 Lego pieces of a Transformer",
+        body: `
+<p>A Transformer is built from 6 simple "Lego pieces". Once you know what each one does, you've basically understood the architecture. Let's meet them.</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 540" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <defs>
+      <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
+      </marker>
+    </defs>
+
+    <!-- Title -->
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" letter-spacing="0.05em">DATA FLOWS UPWARDS ↑</text>
+
+    <!-- Step 1: Input words -->
+    <rect x="200" y="490" width="300" height="40" rx="6" fill="#f1ede4" stroke="#75706a"/>
+    <text x="350" y="515" text-anchor="middle" font-size="14" fill="#1a1814">Your sentence: "The cat sat..."</text>
+    <line x1="350" y1="490" x2="350" y2="468" stroke="#75706a" stroke-width="2" marker-end="url(#arr2)"/>
+
+    <!-- Step 2: Token Embeddings -->
+    <rect x="160" y="420" width="380" height="45" rx="6" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+    <text x="350" y="440" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="600">1️⃣ Token Embeddings</text>
+    <text x="350" y="458" text-anchor="middle" font-size="11" fill="#75706a">Convert words into number vectors</text>
+    <line x1="350" y1="420" x2="350" y2="402" stroke="#75706a" stroke-width="2" marker-end="url(#arr2)"/>
+
+    <!-- Step 3: Positional Encoding -->
+    <rect x="160" y="354" width="380" height="45" rx="6" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+    <text x="350" y="374" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="600">2️⃣ Positional Encoding</text>
+    <text x="350" y="392" text-anchor="middle" font-size="11" fill="#75706a">Tell the model the order of words</text>
+    <line x1="350" y1="354" x2="350" y2="336" stroke="#75706a" stroke-width="2" marker-end="url(#arr2)"/>
+
+    <!-- The Transformer Block (dashed box around 3,4,5,6) -->
+    <rect x="80" y="100" width="540" height="232" rx="10" fill="none" stroke="#b8362c" stroke-width="2" stroke-dasharray="6,4"/>
+    <text x="100" y="92" font-size="12" fill="#b8362c" font-weight="600" letter-spacing="0.05em">↻ ONE TRANSFORMER BLOCK (repeat this 12-96 times)</text>
+
+    <!-- Step 4: Multi-Head Attention -->
+    <rect x="160" y="265" width="380" height="60" rx="6" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+    <text x="350" y="288" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="600">3️⃣ Multi-Head Attention</text>
+    <text x="350" y="306" text-anchor="middle" font-size="11" fill="#75706a">Every word looks at every other word</text>
+    <text x="350" y="320" text-anchor="middle" font-size="11" fill="#75706a">("the group meeting")</text>
+    <line x1="350" y1="265" x2="350" y2="248" stroke="#75706a" stroke-width="2" marker-end="url(#arr2)"/>
+
+    <!-- Step 5: Add + Norm 1 -->
+    <rect x="200" y="210" width="300" height="35" rx="4" fill="#f1ede4" stroke="#a07f30"/>
+    <text x="350" y="232" text-anchor="middle" font-size="12" fill="#1a1814">5️⃣ Add (residual) + 6️⃣ Layer Norm</text>
+    <line x1="350" y1="210" x2="350" y2="192" stroke="#75706a" stroke-width="2" marker-end="url(#arr2)"/>
+
+    <!-- Step 6: FFN -->
+    <rect x="160" y="125" width="380" height="60" rx="6" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+    <text x="350" y="148" text-anchor="middle" font-size="14" fill="#a07f30" font-weight="600">4️⃣ Feed-Forward Network</text>
+    <text x="350" y="166" text-anchor="middle" font-size="11" fill="#75706a">Each word "thinks alone" and refines itself</text>
+    <text x="350" y="180" text-anchor="middle" font-size="11" fill="#75706a">("quiet reflection")</text>
+
+    <!-- Output arrow -->
+    <line x1="350" y1="100" x2="350" y2="80" stroke="#75706a" stroke-width="2" marker-end="url(#arr2)"/>
+    <text x="350" y="65" text-anchor="middle" font-size="13" fill="#1a1814" font-weight="600">→ Output: ChatGPT's reply, BERT's classification, etc.</text>
+
+    <!-- Side label for residual -->
+    <line x1="80" y1="295" x2="50" y2="295" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <line x1="50" y1="295" x2="50" y2="227" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <line x1="50" y1="227" x2="80" y2="227" stroke="#2d6b6b" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr2)"/>
+    <text x="20" y="265" font-size="10" fill="#2d6b6b" font-style="italic" transform="rotate(-90 20 265)">skip connection</text>
+  </svg>
+  <div class="diagram-caption">The full picture: 6 Lego pieces, plus a "repeat this block many times" loop.</div>
+</div>
+
+<h3>1️⃣ Token Embeddings — turning words into numbers</h3>
+
+<p>Computers don't understand "cat" or "dog" — they understand numbers. So the first step is converting each word into a list of numbers (called a <strong>vector</strong>).</p>
+
+<div class="analogy">
+  <span class="analogy-label">It's like a giant dictionary</span>
+  <p>Imagine a dictionary with 50,000 words. Next to each word, instead of a definition, there's a list of 512 numbers. <em>"cat"</em> → <code>[0.2, -0.5, 0.8, ..., 0.1]</code>. <em>"dog"</em> → <code>[0.3, -0.4, 0.7, ..., 0.2]</code>. Notice "cat" and "dog" have similar numbers — that's because they have similar meanings. The model learns these numbers by training.</p>
+</div>
+
+<h3>2️⃣ Positional Encoding — telling the model the order</h3>
+
+<p>Here's a weird thing about Transformers: by default, they don't know which word came first.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Like getting a sentence with shuffled words</span>
+  <p>Imagine someone hands you a bag with the words "cat", "the", "mat", "on", "sat", "the". Without knowing the order, you can't tell if it's "the cat sat on the mat" or "the mat sat on the cat". Big difference!</p>
+</div>
+
+<p>So we add a tiny number to each word that says "I'm word #1", "I'm word #2", etc. That's positional encoding. Simple as that.</p>
+
+<h3>3️⃣ Multi-Head Attention — the magic ingredient</h3>
+
+<p>This is the most important piece. We covered it in detail in Unit 2, but here's the short version:</p>
+
+<div class="analogy">
+  <span class="analogy-label">Imagine the words are people in a room</span>
+  <p>Each word raises its hand and asks: <em>"who here is most relevant to me?"</em> The other words answer with how relevant they are. Then each word builds a new version of itself based on a weighted mix of the most relevant words.</p>
+  <p>The word "it" might find that "cat" raises its hand highest — so "it" understands itself partly as "cat".</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">"Multi-head" means doing this several times in parallel</span>
+  <p>Why? Because there are different kinds of relationships. One "head" might focus on grammar (which word is the subject?). Another on meaning (which words are about the same thing?). Another on long-distance links. By having 8 or 16 different heads, the model captures many kinds of relationships at once.</p>
+</div>
+
+<h3>4️⃣ Feed-Forward Network — quiet reflection</h3>
+
+<p>After attention has done its work (everyone talking to everyone), each word goes off to "think alone" for a moment. The Feed-Forward Network is just a small, plain neural network that processes each word's vector independently.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Group meeting vs. solo work</span>
+  <p>Attention is like a brainstorming meeting where everyone shares ideas. Feed-Forward is like going back to your desk to digest what you heard, write it up, and refine your thoughts. You need both: the meeting brings new info; the solo time turns it into something useful.</p>
+</div>
+
+<h3>5️⃣ Residual Connections — the "shortcut"</h3>
+
+<p>Here's a clever trick: instead of just outputting <code>Attention(input)</code>, we output <code>input + Attention(input)</code>. We <em>add the original back in</em>.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Like editing an essay vs. rewriting it</span>
+  <p>If a friend reviews your essay, would you rather they:</p>
+  <p>(a) Hand you a brand-new essay, throwing away yours, OR<br>(b) Hand you your essay back with their suggestions added on top?</p>
+  <p>Option (b) is way better — you keep what was good and just adjust. Residual connections let each block <em>refine</em> the input rather than <em>replace</em> it. It also makes training waaay easier (gradients can flow nicely through the network).</p>
+</div>
+
+<h3>6️⃣ Layer Normalization — the thermostat</h3>
+
+<p>The numbers flowing through a deep neural network can get crazy — sometimes huge, sometimes tiny. This makes training unstable, like trying to drive a car where the gas pedal randomly behaves differently every minute.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Like a thermostat in a room</span>
+  <p>Layer Normalization keeps the numbers in a healthy range, no matter what. If they drift too high, it scales them down. Too low, it scales them up. The result: training stays smooth.</p>
+</div>
+
+<div class="aha">
+  <div class="aha-label">That's the whole architecture</div>
+  <h4>Six Lego pieces, stacked many times.</h4>
+  <p>Embedding → positional encoding → (attention + FFN + residuals + norm) × N times → output.</p>
+  <p>That's it. That's ChatGPT. That's BERT. That's Llama. The differences between them are mostly: <strong>how big</strong> they are (more layers, more numbers per word), <strong>what data</strong> they were trained on, and <strong>which kind of attention</strong> (we'll see the variants in a moment).</p>
+</div>
+
+<p class="reading-time">10 min read</p>
+        `
+      },
+
+      {
+        title: "What happens when you type a sentence into ChatGPT?",
+        body: `
+<p>Let's trace it. You type:</p>
+
+<p style="text-align:center; font-family:'JetBrains Mono', monospace; font-size:1.1rem; background:var(--bg-soft); padding:1rem; border-radius:6px; margin: 1.5rem 0; color:var(--ink);">
+"What is the capital of Japan?"
+</p>
+
+<p>Here's what happens, step by step:</p>
+
+<ol class="steps">
+  <li>
+    <strong>The sentence is split into tokens</strong>
+    <p>ChatGPT breaks it into pieces: <code>["What", " is", " the", " capital", " of", " Japan", "?"]</code>. These are "tokens" — sometimes whole words, sometimes word parts. The exact split depends on the tokenizer.</p>
+  </li>
+  <li>
+    <strong>Each token becomes a vector of numbers</strong>
+    <p>Using the embedding lookup table. Now we have 7 vectors, each with thousands of numbers.</p>
+  </li>
+  <li>
+    <strong>Position info is added</strong>
+    <p>Token #1 ("What") gets a "position 1" stamp. Token #2 (" is") gets a "position 2" stamp. And so on.</p>
+  </li>
+  <li>
+    <strong>Block 1: Multi-head attention</strong>
+    <p>Every token looks at every other token. " Japan" might attend strongly to " capital" — they're related. "?" might attend to "What" — they together form the question structure.</p>
+  </li>
+  <li>
+    <strong>Block 1: FFN + residuals + layer norm</strong>
+    <p>Each token's vector gets refined.</p>
+  </li>
+  <li>
+    <strong>Repeat for blocks 2 through 96</strong>
+    <p>(GPT-4 has roughly 96 layers.) Lower blocks figure out grammar. Middle blocks figure out meaning. Upper blocks figure out things like "this is a question about a country's capital".</p>
+  </li>
+  <li>
+    <strong>The model predicts the next token</strong>
+    <p>After all those blocks, the model takes the final vector and uses it to predict the most likely next token. The answer? Probably " Tokyo".</p>
+  </li>
+  <li>
+    <strong>It generates one token at a time</strong>
+    <p>" Tokyo" gets added to the sentence. Then the whole thing runs again to predict the <em>next</em> token. " is". Then " the". Then " capital". And so on, until the model says "I'm done".</p>
+  </li>
 </ol>
 
-<p>The result is a system that can be steered by natural-language prompts rather than retrained for each task. The remaining frontier — reasoning, factual reliability, tool use — is the active edge of current research.</p>
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">Wait, ChatGPT generates one word at a time?</div>
+    <p>Yep! It's not writing the whole answer at once. It's predicting word #1, then re-running the whole thing to predict word #2, then word #3, etc. It feels fast because GPUs are <em>really</em> fast, but it's still sequential at the output. (Modern tricks like KV-caching speed this up dramatically.)</p>
+  </div>
+</div>
+
+<div class="checkpoint">
+  <span class="checkpoint-label">Check your understanding</span>
+  <p>If GPT-4 has 96 Transformer blocks, how many layers of attention does each token pass through?</p>
+  <details>
+    <summary>Show answer</summary>
+    <p><strong>96 layers of attention.</strong> Each block has one attention layer (and one FFN). So a token passes through 96 attention operations and 96 FFN operations. That's a lot of refinement!</p>
+  </details>
+</div>
+
+<p class="reading-time">7 min read</p>
+        `
+      },
+
+      {
+        title: "Three flavors: BERT, GPT, and the original",
+        body: `
+<p>The original 2017 Transformer was actually <em>two</em> Transformers stacked side by side: one to read the source language, one to write the target language. But people quickly realized you can use just one half — and you get different super-powers depending on which half:</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="380" y="25" text-anchor="middle" font-size="14" fill="#75706a" font-weight="600" letter-spacing="0.05em">3 FLAVORS OF TRANSFORMERS</text>
+
+    <!-- BERT -->
+    <g>
+      <rect x="40" y="60" width="220" height="180" rx="8" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="150" y="88" text-anchor="middle" font-size="32">📖</text>
+      <text x="150" y="115" text-anchor="middle" font-size="16" fill="#2d6b6b" font-weight="700">Encoder-only</text>
+      <text x="150" y="135" text-anchor="middle" font-size="13" fill="#1a1814">"The Reader"</text>
+
+      <line x1="60" y1="148" x2="240" y2="148" stroke="#d9d3c4"/>
+
+      <text x="150" y="170" text-anchor="middle" font-size="12" fill="#75706a">Reads &amp; understands</text>
+      <text x="150" y="190" text-anchor="middle" font-size="12" fill="#75706a">Sees both directions</text>
+      <text x="150" y="215" text-anchor="middle" font-size="13" fill="#2d6b6b" font-weight="600">Example: BERT</text>
+      <text x="150" y="232" text-anchor="middle" font-size="11" fill="#75706a">(behind Google Search)</text>
+    </g>
+
+    <!-- GPT -->
+    <g>
+      <rect x="280" y="60" width="220" height="180" rx="8" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="390" y="88" text-anchor="middle" font-size="32">✍️</text>
+      <text x="390" y="115" text-anchor="middle" font-size="16" fill="#b8362c" font-weight="700">Decoder-only</text>
+      <text x="390" y="135" text-anchor="middle" font-size="13" fill="#1a1814">"The Writer"</text>
+
+      <line x1="300" y1="148" x2="480" y2="148" stroke="#d9d3c4"/>
+
+      <text x="390" y="170" text-anchor="middle" font-size="12" fill="#75706a">Writes one word at a time</text>
+      <text x="390" y="190" text-anchor="middle" font-size="12" fill="#75706a">Only sees what came before</text>
+      <text x="390" y="215" text-anchor="middle" font-size="13" fill="#b8362c" font-weight="600">Examples: GPT, Claude</text>
+      <text x="390" y="232" text-anchor="middle" font-size="11" fill="#75706a">(ChatGPT, Llama, etc.)</text>
+    </g>
+
+    <!-- Encoder-Decoder -->
+    <g>
+      <rect x="520" y="60" width="220" height="180" rx="8" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="630" y="88" text-anchor="middle" font-size="32">🔄</text>
+      <text x="630" y="115" text-anchor="middle" font-size="16" fill="#a07f30" font-weight="700">Encoder + Decoder</text>
+      <text x="630" y="135" text-anchor="middle" font-size="13" fill="#1a1814">"Read then write"</text>
+
+      <line x1="540" y1="148" x2="720" y2="148" stroke="#d9d3c4"/>
+
+      <text x="630" y="170" text-anchor="middle" font-size="12" fill="#75706a">Translates, summarizes</text>
+      <text x="630" y="190" text-anchor="middle" font-size="12" fill="#75706a">Best of both halves</text>
+      <text x="630" y="215" text-anchor="middle" font-size="13" fill="#a07f30" font-weight="600">Examples: T5, original</text>
+      <text x="630" y="232" text-anchor="middle" font-size="11" fill="#75706a">(Google Translate)</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">The three families of Transformers, each with a different super-power.</div>
+</div>
+
+<h3>📖 BERT (Encoder-only) — "The Reader"</h3>
+
+<div class="analogy">
+  <span class="analogy-label">Like a really attentive student</span>
+  <p>BERT reads the entire sentence at once, looking at every word from both sides. It can answer "what's the sentiment of this review?" or "is this email spam?" — but it can't <em>write</em> a new email. It's a reader, not a writer.</p>
+</div>
+
+<p>Google Search uses BERT (since 2019) to better understand what your search query <em>means</em> — not just match keywords.</p>
+
+<h3>✍️ GPT (Decoder-only) — "The Writer"</h3>
+
+<div class="analogy">
+  <span class="analogy-label">Like an autocomplete that doesn't stop</span>
+  <p>GPT learns one job: <strong>given some text, predict the next word</strong>. That's it. But when you scale this up to billions of parameters and train it on the whole internet, it turns into something magical — it can write essays, code, jokes, code reviews, and even pretend to be a pirate.</p>
+</div>
+
+<p>The trick: GPT only looks at words <em>before</em> the current position (this is called "causal" or "masked" attention). It can't peek at the future. That's exactly what you want when you're <em>generating</em> text — because in real generation, the future doesn't exist yet.</p>
+
+<div class="callout note">
+  <div class="callout-icon">!</div>
+  <div class="callout-body">
+    <div class="callout-title">Fun fact about ChatGPT</div>
+    <p>Despite all its abilities, ChatGPT was trained on essentially one task: <em>predict the next word</em>. Everything else — answering questions, writing code, being polite — comes from training it on enormous amounts of human text and then fine-tuning it with human feedback.</p>
+  </div>
+</div>
+
+<h3>🔄 Encoder-Decoder — "Read then write"</h3>
+
+<p>This is the original 2017 design. The encoder reads (e.g., a sentence in English). The decoder writes (e.g., the same sentence in Arabic). They communicate through a special "cross-attention" layer that lets the writer look at the reader's output.</p>
+
+<p>It's still the best choice for tasks where you read one thing and produce a related but different thing — like translation or summarization.</p>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "OK, now the math (you've earned it)",
+        body: `
+<p>Now that you understand the picture, the equations should feel like shorthand notation, not scary symbols.</p>
+
+<h3>Attention in one line</h3>
+<p>$$\\text{Attention}(Q, K, V) = \\text{softmax}\\!\\left( \\frac{QK^\\top}{\\sqrt{d_k}} \\right) V$$</p>
+
+<p>Translation:</p>
+<ul>
+  <li><strong>$Q K^\\top$</strong>: how well does each query match each key? (a similarity score)</li>
+  <li><strong>÷ $\\sqrt{d_k}$</strong>: keep the numbers from blowing up</li>
+  <li><strong>softmax(...)</strong>: turn scores into probabilities (summing to 1)</li>
+  <li><strong>... × V</strong>: weighted average of values, using those probabilities</li>
+</ul>
+
+<h3>Feed-Forward Network</h3>
+<p>$$\\text{FFN}(\\mathbf{x}) = W_2 \\, \\text{GELU}(W_1 \\mathbf{x} + \\mathbf{b}_1) + \\mathbf{b}_2$$</p>
+
+<p>That's literally just a 2-layer neural network. Layer 1 expands the dimension (e.g., 512 → 2048). GELU is the non-linear activation. Layer 2 shrinks back (2048 → 512).</p>
+
+<h3>The block update with residuals</h3>
+<p>$$\\mathbf{x} \\leftarrow \\mathbf{x} + \\text{Attention}(\\text{LayerNorm}(\\mathbf{x}))$$</p>
+<p>$$\\mathbf{x} \\leftarrow \\mathbf{x} + \\text{FFN}(\\text{LayerNorm}(\\mathbf{x}))$$</p>
+
+<p>Read this as: "Take x, normalize it, run attention, add the result back to the original x." Then do the same with FFN.</p>
+
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">If you remember just one equation</div>
+    <p>It's the attention formula. Everything else is plumbing. The attention formula is the heart that makes Transformers work.</p>
+  </div>
+</div>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "Building one in 25 lines of PyTorch",
+        body: `
+<p>Here's an entire Transformer block in code. Read the comments line by line — every comment maps to something we discussed:</p>
+
+<pre><code class="language-python">import torch
+import torch.nn as nn
+
+class TransformerBlock(nn.Module):
+    """One Transformer block: attention + FFN + residuals + layer norm."""
+
+    def __init__(self, d_model=512, n_heads=8, d_ff=2048, dropout=0.1):
+        super().__init__()
+        # Piece 3: Multi-head attention (8 heads = 8 perspectives)
+        self.attn = nn.MultiheadAttention(
+            d_model, n_heads, dropout=dropout, batch_first=True
+        )
+
+        # Piece 4: Feed-Forward Network (expand → activate → shrink)
+        self.ffn = nn.Sequential(
+            nn.Linear(d_model, d_ff),     # 512 → 2048
+            nn.GELU(),                    # non-linear activation
+            nn.Dropout(dropout),
+            nn.Linear(d_ff, d_model),     # 2048 → 512
+        )
+
+        # Piece 6: Layer Normalization (× 2 — one for each sub-layer)
+        self.ln1 = nn.LayerNorm(d_model)
+        self.ln2 = nn.LayerNorm(d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x, attn_mask=None):
+        # Sub-layer 1: Attention with residual
+        h = self.ln1(x)                                # normalize
+        attn_out, _ = self.attn(h, h, h, attn_mask=attn_mask, need_weights=False)
+        x = x + self.dropout(attn_out)                 # Piece 5: ADD residual
+
+        # Sub-layer 2: FFN with residual
+        h = self.ln2(x)                                # normalize
+        x = x + self.dropout(self.ffn(h))              # Piece 5: ADD residual
+
+        return x
+
+
+# Stack 6 blocks to make a small Transformer
+model = nn.Sequential(*[TransformerBlock() for _ in range(6)])
+
+# Pretend input: 2 sentences, 10 tokens each, 512 numbers per token
+x = torch.randn(2, 10, 512)
+output = model(x)         # same shape: (2, 10, 512)
+print(output.shape)        # torch.Size([2, 10, 512])
+</code></pre>
+
+<p>Add Pieces 1 (embeddings) and 2 (positional encoding) at the start, plus a task-specific head at the end, and you've got the skeleton of a real LLM.</p>
+
+<div class="checkpoint">
+  <span class="checkpoint-label">Check your understanding</span>
+  <p>Why does <code>self.attn(h, h, h, ...)</code> pass <code>h</code> three times?</p>
+  <details>
+    <summary>Show answer</summary>
+    <p>The three arguments are <strong>queries, keys, and values</strong>. In <em>self</em>-attention, all three come from the same input. So we pass the same tensor three times.</p>
+    <p>(In <em>cross</em>-attention — used in encoder-decoder Transformers — we'd pass different tensors: queries from the decoder, keys and values from the encoder.)</p>
+  </details>
+</div>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "🚀 So what? The Transformer revolution",
+        body: `
+<p>Why does any of this matter? Because the Transformer didn't just improve some benchmarks — it triggered the biggest wave of AI progress since deep learning itself.</p>
+
+<h3>Apps you've used today, all powered by Transformers:</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">💬</span>
+      <strong>ChatGPT, Claude, Gemini</strong>
+      <p>The chatbots everyone's talking about. Decoder-only Transformers, scaled up massively.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌍</span>
+      <strong>Google Translate</strong>
+      <p>Switched to Transformer-based models around 2018, giving a huge quality jump.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🔍</span>
+      <strong>Google Search</strong>
+      <p>BERT (an encoder Transformer) helps Google understand what your queries actually <em>mean</em>.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">👨‍💻</span>
+      <strong>GitHub Copilot, Cursor</strong>
+      <p>AI pair programmers. Transformers fine-tuned on code that complete your code in real time.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎨</span>
+      <strong>DALL·E, Midjourney</strong>
+      <p>Text-to-image generators. The text understanding is a Transformer; some also use Transformers for the image part.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎤</span>
+      <strong>Voice assistants &amp; Whisper</strong>
+      <p>Modern speech recognition is built on Transformers. Whisper handles 99 languages, including Arabic.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🧬</span>
+      <strong>AlphaFold</strong>
+      <p>DeepMind's revolutionary protein structure predictor. Solved a 50-year-old biology problem. Yes — also a Transformer.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📚</span>
+      <strong>Grammarly, DeepL, smart email</strong>
+      <p>Writing assistants, translation, smart-reply features — all running Transformers under the hood.</p>
+    </div>
+  </div>
+</div>
+
+<h3>Why did Transformers win so completely?</h3>
+
+<p>Three reasons:</p>
+
+<ol class="steps">
+  <li>
+    <strong>They scale beautifully</strong>
+    <p>Make the Transformer 10× bigger and train it on 10× more data → it gets predictably better. This isn't true for most architectures. With Transformers, "more = better" actually works. This was the secret sauce that led from GPT-1 (2018, 117M parameters) to GPT-4 (2023, 1+ trillion parameters). Same architecture. Just bigger.</p>
+  </li>
+  <li>
+    <strong>They love parallel hardware</strong>
+    <p>The whole architecture is just matrix multiplications. Modern GPUs and TPUs are built for nothing else. Transformers literally run 10-100× faster than RNNs on the same hardware.</p>
+  </li>
+  <li>
+    <strong>They work on anything</strong>
+    <p>Text? Sure. Images? Yes (just chop them into patches and treat them like words — Vision Transformers). Audio? Yep (chop into time slices). Code? Of course. Proteins? Even that. The Transformer doesn't care about the data type — as long as you can turn it into a sequence of vectors, it'll work.</p>
+  </li>
+</ol>
+
+<div class="aha">
+  <div class="aha-label">The big picture</div>
+  <h4>One architecture is quietly eating the world.</h4>
+  <p>Before 2017, every AI problem had its own custom architecture. Image classification used CNNs. Speech used HMMs and LSTMs. Translation used encoder-decoder RNNs. Each had its own quirks, its own community, its own techniques.</p>
+  <p>After 2017, the Transformer slowly absorbed them all. Today, if you're starting a new AI project — text, vision, audio, anything — your default starting point is some flavor of Transformer.</p>
+  <p><strong>You now understand the architectural backbone of modern AI.</strong> Everything else in this course builds on what's in this unit. Take a moment. You earned it. ☕</p>
+</div>
+
+<p class="reading-time">6 min read</p>
         `
       }
     ],
     resources: [
-      { type: "paper", title: "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", author: "Devlin et al., 2018 — arXiv:1810.04805", url: "https://arxiv.org/abs/1810.04805" },
+      { type: "paper", title: "Attention Is All You Need (the original paper that started it all)", author: "Vaswani et al., 2017 — arXiv:1706.03762", url: "https://arxiv.org/abs/1706.03762" },
+      { type: "blog", title: "The Illustrated Transformer (must-read! Beautiful visuals)", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/" },
+      { type: "video", title: "But what is a GPT? Visual intro to Transformers", author: "3Blue1Brown (the best visual explanation, period)", url: "https://www.youtube.com/watch?v=wjZofJX0v4M" },
+      { type: "video", title: "Let's build GPT: from scratch, in code, spelled out", author: "Andrej Karpathy (build a Transformer line-by-line)", url: "https://www.youtube.com/watch?v=kCc8FmEb1nY" },
+      { type: "blog", title: "The Annotated Transformer (paper with PyTorch code, line-by-line)", author: "Harvard NLP Group", url: "https://nlp.seas.harvard.edu/annotated-transformer/" },
+      { type: "video", title: "Attention in transformers, visually explained", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=eMlx5fFNoYc" }
+    ]
+  },
+  // ==================== UNIT 4 ====================
+  {
+    id: 4,
+    title: "Transformers in NLP: BERT, GPT, T5",
+    shortDesc: "How three Transformer variants reshaped language AI — from Google Search to ChatGPT.",
+    hours: 6,
+    story: "After 2017, the Transformer architecture was sitting there like a gold mine waiting to be exploited. Within two years, three major companies released three breakthrough models — BERT (Google, 2018), GPT (OpenAI, 2018), and T5 (Google, 2019) — and the world of NLP was never the same. This unit tells you how each one works, and why each one matters.",
+    objectives: [
+      "Tell the difference between BERT-style and GPT-style models without confusion.",
+      "Understand 'pre-training' and 'fine-tuning' — and why they changed AI economics.",
+      "Explain in-context learning and why GPT-3 surprised everyone.",
+      "Use a pre-trained model to solve a real task in 10 lines of Python."
+    ],
+    sections: [
+      {
+        title: "The pre-train / fine-tune trick",
+        body: `
+<p>Before 2018, building an AI model for a task (say, sentiment analysis) meant: collect labeled data, train a model from scratch, hope it works. This was expensive and required tons of data per task.</p>
+
+<p>Then someone had a better idea.</p>
+
+<div class="definition">
+  <p><strong>Pre-train + fine-tune</strong>: Train one giant model on huge unlabeled data (the internet) using a self-supervised task. Then, for each new task, just add a small head on top and fine-tune with a tiny labeled dataset.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Like teaching a generalist before a specialist</span>
+  <p>Imagine training a doctor. You don't go straight to "cardiology in 2 weeks". First, the student spends 6 years learning general medicine — anatomy, biology, pharmacology. Then they specialize in 1-2 more years.</p>
+  <p>Pre-training is the 6 years of general education (on the entire internet). Fine-tuning is the brief specialization for a specific task. The result: way better, way cheaper than training from scratch every time.</p>
+</div>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <defs>
+      <marker id="ptArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
+      </marker>
+    </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">THE PRE-TRAIN + FINE-TUNE WORKFLOW</text>
+
+    <!-- Stage 1: Pre-training -->
+    <rect x="40" y="60" width="280" height="220" rx="10" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+    <text x="180" y="90" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="700">1️⃣ PRE-TRAIN</text>
+    <text x="180" y="108" text-anchor="middle" font-size="11" fill="#75706a">(once, expensive)</text>
+
+    <text x="180" y="140" text-anchor="middle" font-size="32">🌍</text>
+    <text x="180" y="170" text-anchor="middle" font-size="12" fill="#1a1814">Train on ALL the internet</text>
+    <text x="180" y="190" text-anchor="middle" font-size="12" fill="#1a1814">(~trillions of words)</text>
+
+    <line x1="60" y1="210" x2="300" y2="210" stroke="#d9d3c4"/>
+
+    <text x="180" y="232" text-anchor="middle" font-size="12" fill="#75706a">Costs millions of $</text>
+    <text x="180" y="248" text-anchor="middle" font-size="12" fill="#75706a">Takes weeks on big clusters</text>
+    <text x="180" y="264" text-anchor="middle" font-size="11" fill="#bd5147" font-style="italic">Done by Google, OpenAI, Meta...</text>
+
+    <!-- Arrow -->
+    <line x1="320" y1="170" x2="380" y2="170" stroke="#75706a" stroke-width="2" marker-end="url(#ptArr)"/>
+
+    <!-- Stage 2: Fine-tuning -->
+    <rect x="380" y="60" width="280" height="220" rx="10" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+    <text x="520" y="90" text-anchor="middle" font-size="14" fill="#2d6b6b" font-weight="700">2️⃣ FINE-TUNE</text>
+    <text x="520" y="108" text-anchor="middle" font-size="11" fill="#75706a">(many times, cheap)</text>
+
+    <text x="520" y="140" text-anchor="middle" font-size="32">🎯</text>
+    <text x="520" y="170" text-anchor="middle" font-size="12" fill="#1a1814">Adapt to your specific task</text>
+    <text x="520" y="190" text-anchor="middle" font-size="12" fill="#1a1814">(~thousands of examples)</text>
+
+    <line x1="400" y1="210" x2="640" y2="210" stroke="#d9d3c4"/>
+
+    <text x="520" y="232" text-anchor="middle" font-size="12" fill="#75706a">Costs ~$10-100</text>
+    <text x="520" y="248" text-anchor="middle" font-size="12" fill="#75706a">Takes minutes-hours</text>
+    <text x="520" y="264" text-anchor="middle" font-size="11" fill="#2d8659" font-style="italic">Done by anyone (you!)</text>
+
+    <text x="350" y="305" text-anchor="middle" font-size="12" fill="#1a1814" font-style="italic">A 6-year medical degree → A 2-week specialization</text>
+  </svg>
+  <div class="diagram-caption">Pre-train once, fine-tune many times. The economic revolution behind modern NLP.</div>
+</div>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "BERT — the encoder that reads everything",
+        body: `
+<p><strong>BERT</strong> stands for <em>Bidirectional Encoder Representations from Transformers</em>. Released by Google in October 2018, it instantly broke records on 11 different NLP benchmarks.</p>
+
+<div class="definition">
+  <p>BERT is an <strong>encoder-only Transformer</strong> trained to fill in the blanks. You give it a sentence with some words masked out, and it tries to predict what those words were.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">It's a giant fill-in-the-blank exam</span>
+  <p>"The cat sat on the [MASK]" → BERT predicts "mat", "couch", "floor".</p>
+  <p>"I [MASK] coffee in the morning" → BERT predicts "drink", "love", "make".</p>
+  <p>By doing this on the entire internet, BERT learns a deep understanding of how words relate to context — without any labeled data.</p>
+</div>
+
+<h3>The clever training trick</h3>
+
+<p>BERT's training task is called <strong>Masked Language Modeling (MLM)</strong>:</p>
+
+<ol class="steps">
+  <li><strong>Take a sentence from the internet</strong><p>e.g., "I went to the bakery to buy some fresh bread."</p></li>
+  <li><strong>Randomly mask ~15% of the words</strong><p>e.g., "I went to the [MASK] to buy some fresh [MASK]."</p></li>
+  <li><strong>Train BERT to predict the originals</strong><p>It must use both left context ("I went to the") and right context ("to buy some fresh") to figure out the masked words.</p></li>
+</ol>
+
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">Why "bidirectional" is a big deal</div>
+    <p>Before BERT, models read text left-to-right (or right-to-left). BERT looks <em>both ways at once</em>, which gives it richer context. That's why it's amazing at understanding tasks — but it can't generate text the way GPT can.</p>
+  </div>
+</div>
+
+<h3>What's BERT good for?</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🔍</span>
+      <strong>Search engines</strong>
+      <p>Google Search uses BERT (since 2019) to better understand what your queries mean.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📊</span>
+      <strong>Sentiment analysis</strong>
+      <p>Is this review positive or negative? Is this tweet angry?</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🏷️</span>
+      <strong>Named entity recognition</strong>
+      <p>Find names, dates, places, organizations in text.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">❓</span>
+      <strong>Question answering</strong>
+      <p>Given a passage and a question, find the answer span in the passage.</p>
+    </div>
+  </div>
+</div>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "GPT — the decoder that writes",
+        body: `
+<p>While Google was building BERT, a smaller startup called <strong>OpenAI</strong> took a different bet: train a model just to predict the next word. Over and over and over.</p>
+
+<div class="definition">
+  <p>GPT is a <strong>decoder-only Transformer</strong> trained on one simple task: <em>given some text, predict the next word</em>. That's it. The trick: scale this up massively.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Imagine the world's most thorough autocomplete</span>
+  <p>You know how your phone suggests the next word as you type? That's basically what GPT does — but trained on the entire internet, with billions of parameters. At a small scale, this gives you autocomplete. At a huge scale, you get something that can write essays, code, jokes, and have conversations.</p>
+</div>
+
+<h3>The training is shockingly simple</h3>
+
+<p>GPT's objective is just:</p>
+
+<p style="text-align:center; padding: 1rem; background: var(--bg-soft); border-radius: 6px; font-style: italic; color: var(--ink); margin: 1.5rem 0;">
+"Given the text so far, predict what comes next."
+</p>
+
+<p>Train this on billions of pages of text. Use masked attention so the model can only see what came before (no peeking). Let it run for weeks on thousands of GPUs.</p>
+
+<h3>The GPT timeline — and the surprises</h3>
+
+<ol class="steps">
+  <li>
+    <strong>GPT-1 (2018) — 117 million parameters</strong>
+    <p>Decent at fine-tuned tasks. Not particularly impressive on its own.</p>
+  </li>
+  <li>
+    <strong>GPT-2 (2019) — 1.5 billion parameters</strong>
+    <p>Could write coherent essays. OpenAI initially refused to release the full model, fearing misuse.</p>
+  </li>
+  <li>
+    <strong>GPT-3 (2020) — 175 billion parameters</strong>
+    <p>The shocker. It could solve tasks <em>without fine-tuning</em>. Just describe the task in the prompt and give a few examples — it'd do it. This is called <strong>in-context learning</strong>.</p>
+  </li>
+  <li>
+    <strong>ChatGPT (2022) — based on GPT-3.5</strong>
+    <p>Wrapped GPT in a chat interface, fine-tuned with human feedback. Became the fastest-growing consumer app in history.</p>
+  </li>
+  <li>
+    <strong>GPT-4, GPT-4o, GPT-5... (2023+) </strong>
+    <p>Multimodal (text + image + audio), reasoning capabilities, agent behaviors. The arc continues.</p>
+  </li>
+</ol>
+
+<div class="aha">
+  <div class="aha-label">The most surprising discovery</div>
+  <h4>Big enough = surprisingly capable.</h4>
+  <p>No one expected that just predicting the next word, at huge scale, would lead to a model that can do math, code, translate, write poetry, and reason about hypothetical scenarios. These abilities <em>emerged</em> from scale alone.</p>
+  <p>This is the surprising lesson of GPT: simple training objective + massive data + massive scale = something that feels intelligent.</p>
+</div>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "T5 — text-in, text-out, for everything",
+        body: `
+<p>Google released <strong>T5</strong> ("Text-to-Text Transfer Transformer") in 2019 with a beautifully simple idea.</p>
+
+<div class="definition">
+  <p>T5 reframes <em>every</em> NLP task as: input is a string, output is a string. One architecture, one loss function, every task.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Like a Swiss army knife with one blade</span>
+  <p>Instead of having different tools for translation, summarization, classification, and Q&A, T5 says: just put a "task prefix" in the input, and let one model handle everything.</p>
+  <ul>
+    <li><code>"translate English to Arabic: Hello"</code> → <code>"مرحبا"</code></li>
+    <li><code>"summarize: [long article...]"</code> → <code>"[summary]"</code></li>
+    <li><code>"classify sentiment: I love this!"</code> → <code>"positive"</code></li>
+    <li><code>"answer: What's the capital of Egypt? Context: ..."</code> → <code>"Cairo"</code></li>
+  </ul>
+</div>
+
+<p>T5 is an <strong>encoder-decoder</strong> model: encoder reads the input, decoder generates the output. It's particularly strong at tasks that involve transforming one piece of text into another (translation, summarization, paraphrasing).</p>
+
+<p class="reading-time">3 min read</p>
+        `
+      },
+
+      {
+        title: "Three families, three super-powers",
+        body: `
+<p>Let's lock in the differences between the three families:</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="380" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">THE 3 FAMILIES OF NLP TRANSFORMERS</text>
+
+    <!-- BERT -->
+    <g>
+      <rect x="40" y="55" width="220" height="200" rx="8" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="150" y="85" text-anchor="middle" font-size="32">🔍</text>
+      <text x="150" y="115" text-anchor="middle" font-size="16" fill="#2d6b6b" font-weight="700">BERT</text>
+      <text x="150" y="133" text-anchor="middle" font-size="12" fill="#75706a">Encoder-only · Bidirectional</text>
+      <line x1="60" y1="148" x2="240" y2="148" stroke="#d9d3c4"/>
+      <text x="150" y="168" text-anchor="middle" font-size="12" fill="#1a1814" font-weight="600">"The Reader"</text>
+      <text x="150" y="190" text-anchor="middle" font-size="11" fill="#75706a">Reads &amp; understands</text>
+      <text x="150" y="206" text-anchor="middle" font-size="11" fill="#75706a">Cannot generate text</text>
+      <text x="150" y="232" text-anchor="middle" font-size="11" fill="#2d6b6b" font-style="italic">→ Search, classification</text>
+    </g>
+
+    <!-- GPT -->
+    <g>
+      <rect x="280" y="55" width="220" height="200" rx="8" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="390" y="85" text-anchor="middle" font-size="32">✍️</text>
+      <text x="390" y="115" text-anchor="middle" font-size="16" fill="#b8362c" font-weight="700">GPT</text>
+      <text x="390" y="133" text-anchor="middle" font-size="12" fill="#75706a">Decoder-only · Autoregressive</text>
+      <line x1="300" y1="148" x2="480" y2="148" stroke="#d9d3c4"/>
+      <text x="390" y="168" text-anchor="middle" font-size="12" fill="#1a1814" font-weight="600">"The Writer"</text>
+      <text x="390" y="190" text-anchor="middle" font-size="11" fill="#75706a">Generates text fluently</text>
+      <text x="390" y="206" text-anchor="middle" font-size="11" fill="#75706a">In-context learning</text>
+      <text x="390" y="232" text-anchor="middle" font-size="11" fill="#b8362c" font-style="italic">→ ChatGPT, Claude, Llama</text>
+    </g>
+
+    <!-- T5 -->
+    <g>
+      <rect x="520" y="55" width="220" height="200" rx="8" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="630" y="85" text-anchor="middle" font-size="32">🔄</text>
+      <text x="630" y="115" text-anchor="middle" font-size="16" fill="#a07f30" font-weight="700">T5</text>
+      <text x="630" y="133" text-anchor="middle" font-size="12" fill="#75706a">Encoder + Decoder</text>
+      <line x1="540" y1="148" x2="720" y2="148" stroke="#d9d3c4"/>
+      <text x="630" y="168" text-anchor="middle" font-size="12" fill="#1a1814" font-weight="600">"Read then write"</text>
+      <text x="630" y="190" text-anchor="middle" font-size="11" fill="#75706a">Text in, text out</text>
+      <text x="630" y="206" text-anchor="middle" font-size="11" fill="#75706a">Unified format</text>
+      <text x="630" y="232" text-anchor="middle" font-size="11" fill="#a07f30" font-style="italic">→ Translation, summary</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Three flavors, three strengths. Pick the right one for your task.</div>
+</div>
+
+<div class="checkpoint">
+  <span class="checkpoint-label">Check your understanding</span>
+  <p>You want to build an app that detects whether tweets are about happy or sad events. Which family fits best — BERT, GPT, or T5?</p>
+  <details>
+    <summary>Show answer</summary>
+    <p><strong>BERT</strong> is the natural choice. The task is <em>classification</em> (understanding, not generation). BERT's bidirectional encoder is built for this. You'd fine-tune BERT with a classification head on top of the [CLS] token.</p>
+    <p>(GPT could also work via in-context learning if it's big enough, and T5 could handle it via the "classify: ..." prefix. But BERT is the most efficient choice.)</p>
+  </details>
+</div>
+
+<p class="reading-time">3 min read</p>
+        `
+      },
+
+      {
+        title: "Use a real model in 10 lines of Python",
+        body: `
+<p>Here's how easy it is to use a pre-trained Transformer today, thanks to the <strong>Hugging Face Transformers</strong> library:</p>
+
+<pre><code class="language-python">from transformers import pipeline
+
+# Sentiment analysis with BERT (downloads model on first run)
+sentiment = pipeline("sentiment-analysis")
+print(sentiment("This deep learning course is amazing!"))
+# [{'label': 'POSITIVE', 'score': 0.9998}]
+
+# Text generation with GPT
+generator = pipeline("text-generation", model="gpt2")
+print(generator("In the year 2050,", max_length=30)[0]['generated_text'])
+
+# Translation with a multilingual model
+translator = pipeline("translation_en_to_fr")
+print(translator("Deep learning is fun")[0]['translation_text'])
+# "L'apprentissage profond est amusant"
+
+# Question answering
+qa = pipeline("question-answering")
+print(qa(question="Who created the Transformer?",
+         context="The Transformer was introduced by Vaswani et al. in 2017."))
+# {'answer': 'Vaswani et al.', 'score': 0.94, ...}
+</code></pre>
+
+<p>That's it. Each of these calls downloads a state-of-the-art pre-trained model and uses it. No training required. This is the magic of pre-train + fine-tune at scale.</p>
+
+<div class="callout note">
+  <div class="callout-icon">!</div>
+  <div class="callout-body">
+    <div class="callout-title">Try it yourself</div>
+    <p>Open Google Colab (free), install transformers (<code>pip install transformers</code>), and paste the code above. Within 30 seconds you're using BERT and GPT in your own notebook.</p>
+  </div>
+</div>
+
+<p class="reading-time">3 min read</p>
+        `
+      },
+
+      {
+        title: "🚀 The big picture: what NLP looks like today",
+        body: `
+<p>Thanks to BERT, GPT, T5, and their descendants, NLP went from "very hard" to "anyone with internet can do it" in about 5 years.</p>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">💬</span>
+      <strong>Conversational AI</strong>
+      <p>ChatGPT, Claude, Gemini, Copilot — all built on decoder-only Transformers, scaled up massively.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌐</span>
+      <strong>Translation</strong>
+      <p>Google Translate, DeepL, Microsoft Translator — encoder-decoder Transformers handle 100+ languages.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📝</span>
+      <strong>Writing tools</strong>
+      <p>Grammarly, Notion AI, Jasper — fine-tuned Transformers for grammar, style, summarization.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🔎</span>
+      <strong>Search</strong>
+      <p>Google Search uses BERT; Bing uses Transformers too; semantic search powered by embeddings.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🤖</span>
+      <strong>Agents</strong>
+      <p>Models that plan, use tools, browse the web, write and run code. Built on top of LLMs.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🧑‍💻</span>
+      <strong>Coding assistants</strong>
+      <p>GitHub Copilot, Cursor, Cody — Transformers fine-tuned on code repositories.</p>
+    </div>
+  </div>
+</div>
+
+<div class="aha">
+  <div class="aha-label">The shift you should appreciate</div>
+  <h4>Pre-trained models are the new default starting point.</h4>
+  <p>In the old days, every NLP project started with: collect data, design architecture, train from scratch, hope for the best. Today, every NLP project starts with: pick a pre-trained model from Hugging Face, fine-tune (or just prompt!) for your task.</p>
+  <p>This shift democratized AI. A solo developer with a laptop can now do things that required a team of PhDs in 2015.</p>
+</div>
+
+<p class="reading-time">3 min read</p>
+        `
+      }
+    ],
+    resources: [
+      { type: "paper", title: "BERT: Pre-training of Deep Bidirectional Transformers", author: "Devlin et al., 2018 — arXiv:1810.04805", url: "https://arxiv.org/abs/1810.04805" },
       { type: "paper", title: "Language Models are Few-Shot Learners (GPT-3)", author: "Brown et al., 2020 — arXiv:2005.14165", url: "https://arxiv.org/abs/2005.14165" },
-      { type: "paper", title: "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (T5)", author: "Raffel et al., 2019 — arXiv:1910.10683", url: "https://arxiv.org/abs/1910.10683" },
+      { type: "paper", title: "Exploring the Limits of Transfer Learning with T5", author: "Raffel et al., 2019 — arXiv:1910.10683", url: "https://arxiv.org/abs/1910.10683" },
       { type: "blog", title: "The Illustrated BERT, ELMo, and co.", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-bert/" },
       { type: "blog", title: "The Illustrated GPT-2", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-gpt2/" },
-      { type: "docs", title: "Hugging Face Transformers documentation", author: "Hugging Face", url: "https://huggingface.co/docs/transformers/index" }
+      { type: "docs", title: "Hugging Face — Transformers Course (free)", author: "Hugging Face", url: "https://huggingface.co/learn/nlp-course" }
     ]
   },
 
@@ -817,89 +1811,316 @@ predicted_class = logits.argmax(dim=-1).item()
   {
     id: 5,
     title: "Transformers in Vision and Speech",
-    shortDesc: "Vision Transformers (ViT), Whisper, and how attention generalizes beyond text.",
+    shortDesc: "Transformers don't just work on text — they conquered images and audio too. Here's how.",
     hours: 6,
+    story: "For decades, vision was CNN territory and speech was RNN/LSTM territory. Then a Google team in 2020 asked: what if we just chop images into patches and feed them to a Transformer like words in a sentence? It worked. Stunningly. The same trick was repeated for audio. This is the unit where you see why the Transformer is called a 'general-purpose' architecture.",
     objectives: [
-      "Describe how Vision Transformers tokenize images into patches.",
-      "Compare ViTs and CNNs on inductive bias, data efficiency, and scalability.",
-      "Explain how Transformers underpin modern speech recognition systems like Whisper.",
-      "Recognize the role of large-scale weak supervision in cross-modal Transformers."
+      "Understand how Vision Transformers (ViT) treat images as sequences.",
+      "Compare ViTs to CNNs — when each one wins.",
+      "Learn how Whisper does multilingual speech recognition.",
+      "See how CLIP connects vision and language with one shared embedding space."
     ],
     sections: [
       {
-        title: "From Pixels to Tokens: Vision Transformers (ViT)",
+        title: "Wait, can a Transformer really see?",
         body: `
-<p>The Vision Transformer (ViT) was a deliberate provocation: <em>can we apply a pure Transformer to images, with as few image-specific inductive biases as possible?</em> The answer turned out to be yes — provided you have enough data.</p>
+<p>The Transformer was designed for text. So how do you give it an image?</p>
 
-<p>The recipe is strikingly simple:</p>
+<div class="definition">
+  <p>A <strong>Vision Transformer (ViT)</strong> chops an image into small square patches, treats each patch like a word, and feeds the sequence into a regular Transformer. That's the whole trick.</p>
+</div>
 
-<ol>
-  <li>Split an image $\\mathbf{x} \\in \\mathbb{R}^{H \\times W \\times C}$ into a grid of non-overlapping patches (e.g. $16\\times 16$).</li>
-  <li>Flatten each patch and project it linearly into a $d$-dimensional <em>patch embedding</em>.</li>
-  <li>Prepend a learnable <code>[CLS]</code> token, add learned positional embeddings, and feed the sequence into a standard Transformer encoder.</li>
-  <li>Use the final <code>[CLS]</code> embedding as the global image representation.</li>
+<div class="analogy">
+  <span class="analogy-label">Like reading a comic book panel by panel</span>
+  <p>A comic book is a story made of panels. You don't read the whole page at once — you go panel by panel, and each panel makes sense in the context of the others. ViT does the same thing: turn a 224×224 image into 196 small panels (16×16 each), and let attention figure out which panels relate to which.</p>
+</div>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <defs>
+      <marker id="vitArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
+      </marker>
+    </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">VISION TRANSFORMER (ViT) — IMAGE AS A SEQUENCE</text>
+
+    <!-- Original image -->
+    <g>
+      <text x="80" y="60" text-anchor="middle" font-size="11" fill="#75706a" font-weight="600">1. Image</text>
+      <rect x="35" y="70" width="90" height="90" rx="4" fill="#f1ede4" stroke="#75706a"/>
+      <text x="80" y="125" text-anchor="middle" font-size="40">🐱</text>
+    </g>
+
+    <line x1="130" y1="115" x2="160" y2="115" stroke="#75706a" stroke-width="2" marker-end="url(#vitArr)"/>
+
+    <!-- Split into patches -->
+    <g>
+      <text x="240" y="60" text-anchor="middle" font-size="11" fill="#75706a" font-weight="600">2. Split into patches</text>
+      <g transform="translate(170, 70)">
+        <rect x="0" y="0" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+        <rect x="30" y="0" width="30" height="30" fill="#f1ede4" stroke="#b8362c" stroke-width="1"/>
+        <rect x="60" y="0" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+        <rect x="90" y="0" width="30" height="30" fill="#f1ede4" stroke="#b8362c" stroke-width="1"/>
+
+        <rect x="0" y="30" width="30" height="30" fill="#f1ede4" stroke="#b8362c" stroke-width="1"/>
+        <rect x="30" y="30" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+        <rect x="60" y="30" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+        <rect x="90" y="30" width="30" height="30" fill="#f1ede4" stroke="#b8362c" stroke-width="1"/>
+
+        <rect x="0" y="60" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+        <rect x="30" y="60" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+        <rect x="60" y="60" width="30" height="30" fill="#f1ede4" stroke="#b8362c" stroke-width="1"/>
+        <rect x="90" y="60" width="30" height="30" fill="#f0d6d3" stroke="#b8362c" stroke-width="1"/>
+      </g>
+    </g>
+
+    <line x1="305" y1="115" x2="335" y2="115" stroke="#75706a" stroke-width="2" marker-end="url(#vitArr)"/>
+
+    <!-- Flatten + embed -->
+    <g>
+      <text x="430" y="60" text-anchor="middle" font-size="11" fill="#75706a" font-weight="600">3. Flatten → embeddings</text>
+      <rect x="345" y="80" width="170" height="20" rx="3" fill="#fff" stroke="#b8362c" stroke-width="1"/>
+      <text x="430" y="95" text-anchor="middle" font-size="10" fill="#1a1814">[0.2, -0.5, ..., 0.8]</text>
+
+      <rect x="345" y="105" width="170" height="20" rx="3" fill="#fff" stroke="#b8362c" stroke-width="1"/>
+      <text x="430" y="120" text-anchor="middle" font-size="10" fill="#1a1814">[0.1, 0.3, ..., -0.4]</text>
+
+      <rect x="345" y="130" width="170" height="20" rx="3" fill="#fff" stroke="#b8362c" stroke-width="1"/>
+      <text x="430" y="145" text-anchor="middle" font-size="10" fill="#1a1814">[-0.3, 0.6, ..., 0.2]</text>
+
+      <text x="430" y="170" text-anchor="middle" font-size="10" fill="#75706a" font-style="italic">(196 vectors total)</text>
+    </g>
+
+    <line x1="525" y1="115" x2="555" y2="115" stroke="#75706a" stroke-width="2" marker-end="url(#vitArr)"/>
+
+    <!-- Transformer -->
+    <g>
+      <text x="625" y="60" text-anchor="middle" font-size="11" fill="#75706a" font-weight="600">4. Transformer</text>
+      <rect x="565" y="75" width="120" height="80" rx="6" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="625" y="100" text-anchor="middle" font-size="11" fill="#b8362c" font-weight="700">Standard</text>
+      <text x="625" y="115" text-anchor="middle" font-size="11" fill="#b8362c" font-weight="700">Transformer</text>
+      <text x="625" y="135" text-anchor="middle" font-size="10" fill="#75706a">(same as for text!)</text>
+    </g>
+
+    <line x1="625" y1="160" x2="625" y2="200" stroke="#75706a" stroke-width="2" marker-end="url(#vitArr)"/>
+
+    <!-- Output -->
+    <rect x="555" y="205" width="140" height="40" rx="6" fill="#f0d6d3" stroke="#b8362c" stroke-width="2"/>
+    <text x="625" y="230" text-anchor="middle" font-size="13" fill="#b8362c" font-weight="700">"cat" 🎯</text>
+
+    <!-- Bottom note -->
+    <text x="350" y="295" text-anchor="middle" font-size="13" fill="#1a1814" font-style="italic">Treat each patch like a word. Same architecture. New domain.</text>
+  </svg>
+  <div class="diagram-caption">ViT in 4 steps: chop image → flatten patches → embed → run through Transformer.</div>
+</div>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "ViT vs CNN — when does each one win?",
+        body: `
+<p>Adding ViTs to the toolkit didn't kill CNNs — they each have their place.</p>
+
+<div class="before-after">
+  <div class="ba-col before">
+    <span class="ba-label">CNNs</span>
+    <h4>Strengths</h4>
+    <ul>
+      <li>✅ Strong on small datasets (built-in priors help)</li>
+      <li>✅ Naturally good at locality and translation invariance</li>
+      <li>✅ Mature, fast, well-tooled</li>
+      <li>✅ Good for edge devices</li>
+    </ul>
+    <p style="margin-top:0.8rem; font-size:0.85rem;"><strong>Use when:</strong> limited data, small device, simple image task</p>
+  </div>
+  <div class="ba-col after">
+    <span class="ba-label">ViTs</span>
+    <h4>Strengths</h4>
+    <ul>
+      <li>✅ Scales beautifully with more data and compute</li>
+      <li>✅ Captures global relationships easily</li>
+      <li>✅ Same architecture as text → easy multimodal</li>
+      <li>✅ State-of-the-art at large scale</li>
+    </ul>
+    <p style="margin-top:0.8rem; font-size:0.85rem;"><strong>Use when:</strong> lots of data, big infrastructure, top performance required</p>
+  </div>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">CNN vs ViT — like a student vs a professor</span>
+  <p>A CNN is like a fast learner with good study habits — they pick things up quickly with limited material, because they have strong base assumptions about how images work (edges, textures, locality).</p>
+  <p>A ViT is like a brilliant generalist who needs more time and material — give them enough data, and they'll outperform the specialist. With less data, they struggle.</p>
+</div>
+
+<p class="reading-time">3 min read</p>
+        `
+      },
+
+      {
+        title: "Whisper — Transformers that hear",
+        body: `
+<p>Speech recognition was an entirely different field with its own techniques (HMMs, then RNNs, then specialized neural nets) — until OpenAI released <strong>Whisper</strong> in 2022.</p>
+
+<div class="definition">
+  <p><strong>Whisper</strong> is an encoder-decoder Transformer trained on 680,000 hours of audio in 99 languages. It can transcribe speech, translate it, and even detect the language being spoken — all with one model.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">It's like a polyglot transcriber</span>
+  <p>Imagine a person who has heard 78 years of audio in 99 languages and can transcribe anything you play them — Arabic news, Japanese podcasts, scientific lectures, songs, conference talks. Whisper is essentially that person, in a 1.5 GB file.</p>
+</div>
+
+<h3>How does it process audio?</h3>
+
+<ol class="steps">
+  <li>
+    <strong>Convert audio to a spectrogram</strong>
+    <p>The raw audio waveform is converted to a "log-mel spectrogram" — a 2D image showing how loud each frequency is at each moment in time.</p>
+  </li>
+  <li>
+    <strong>Treat the spectrogram like a sequence</strong>
+    <p>Slice the spectrogram along the time axis. Each slice becomes a "token" — just like words for a text Transformer.</p>
+  </li>
+  <li>
+    <strong>The encoder reads the audio</strong>
+    <p>Standard Transformer encoder, processing the spectrogram tokens.</p>
+  </li>
+  <li>
+    <strong>The decoder writes the text</strong>
+    <p>Generates the transcript one word at a time, conditioned on the encoder's representation. Special tokens at the start tell it: "transcribe in Arabic" or "translate to English".</p>
+  </li>
 </ol>
 
-<p>The number of "tokens" is $N = HW/P^2$. For a $224\\times 224$ image with $16\\times 16$ patches, $N = 196$ — comparable to a short paragraph of text.</p>
-        `
-      },
-      {
-        title: "ViT vs CNN: A Trade in Inductive Biases",
-        body: `
-<p>CNNs encode three powerful priors: locality, weight sharing (translation equivariance), and hierarchy. ViTs deliberately remove most of these. The consequences are predictable:</p>
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">Try Whisper yourself</div>
+    <p>Whisper is open-source. You can run it on your laptop in 3 lines of Python:</p>
+  </div>
+</div>
 
-<ul>
-  <li>On <strong>small datasets</strong> (ImageNet-1k), CNNs win or tie — their priors save data.</li>
-  <li>On <strong>massive datasets</strong> (JFT-300M, LAION-5B), ViTs surpass CNNs — they have more flexibility to learn task-relevant biases from data.</li>
-  <li>ViTs <strong>scale more cleanly</strong> with parameters and data, in the same way that Transformers do for text.</li>
-</ul>
+<pre><code class="language-python">import whisper
 
-<p>Hybrid architectures (Swin Transformer, ConvNeXt) try to recover the best of both worlds by reintroducing local windows or hierarchical structure.</p>
-
-<pre><code class="language-python">import torch
-from transformers import ViTImageProcessor, ViTForImageClassification
-from PIL import Image
-
-processor = ViTImageProcessor.from_pretrained("google/vit-base-patch16-224")
-model = ViTForImageClassification.from_pretrained("google/vit-base-patch16-224")
-
-img = Image.open("cat.jpg")
-inputs = processor(images=img, return_tensors="pt")
-with torch.no_grad():
-    logits = model(**inputs).logits
-predicted_label = model.config.id2label[logits.argmax(-1).item()]
+model = whisper.load_model("base")
+result = model.transcribe("audio.mp3")
+print(result["text"])
 </code></pre>
+
+<p class="reading-time">5 min read</p>
         `
       },
+
       {
-        title: "Speech Recognition with Transformers",
+        title: "CLIP — when vision meets language",
         body: `
-<p>Automatic Speech Recognition (ASR) traditionally used hybrid HMM-DNN systems, then sequence-to-sequence RNNs with attention. Today the field is dominated by Transformer-based models:</p>
+<p>OpenAI's <strong>CLIP</strong> (2021) is one of the most influential models you've probably never heard of by name. But you've used its descendants: it's the foundation of DALL·E, Stable Diffusion, and almost every text-to-image model.</p>
 
-<ul>
-  <li><strong>Wav2Vec 2.0</strong>: a self-supervised pre-training method for speech, learning contextual representations of raw audio.</li>
-  <li><strong>Whisper</strong>: an encoder-decoder Transformer trained on 680,000 hours of weakly supervised multilingual audio. The encoder consumes log-mel spectrograms; the decoder generates text auto-regressively, conditioned on special tokens that select language and task (transcribe vs translate).</li>
-</ul>
+<div class="definition">
+  <p><strong>CLIP</strong> trains an image encoder and a text encoder side-by-side. They're trained so that matching image-caption pairs end up in similar spots in a shared "embedding space".</p>
+</div>
 
-<p>The same architecture handles many languages, robust transcription, translation, and timestamp prediction — once again because <em>scale and unified objectives</em> beat task-specific engineering.</p>
+<div class="analogy">
+  <span class="analogy-label">Like teaching two friends a shared map of the world</span>
+  <p>Imagine you're teaching two interpreters — one for images, one for text. You show them millions of examples: this picture of a beach matches this caption "sunny beach"; this picture matches "a cat napping". After training, both interpreters point to the same coordinates on a shared map when they see related concepts.</p>
+  <p>The result: a unified "meaning space" where pictures and words live together.</p>
+</div>
+
+<h3>The cool thing: zero-shot classification</h3>
+
+<p>Once trained, CLIP can classify images into <em>any</em> categories — without retraining! Just describe what you're looking for in text:</p>
+
+<pre><code class="language-python">import clip
+import torch
+
+model, preprocess = clip.load("ViT-B/32")
+
+# Try ANY categories — no fine-tuning needed!
+labels = ["a cat", "a dog", "a sailboat", "a chocolate cake"]
+text_features = model.encode_text(clip.tokenize(labels))
+
+image = preprocess(my_image).unsqueeze(0)
+image_features = model.encode_image(image)
+
+# Find which label is closest in CLIP's shared space
+similarities = (image_features @ text_features.T).softmax(dim=-1)
+print(labels[similarities.argmax()])
+</code></pre>
+
+<p class="reading-time">4 min read</p>
         `
       },
-      {
-        title: "Beyond Single-Modality: CLIP and Multimodal Models",
-        body: `
-<p>Models like <strong>CLIP</strong> jointly train an image encoder and a text encoder so that matched image-caption pairs are close in a shared embedding space. This enables <em>zero-shot classification</em>: instead of training a classifier on labeled images, we encode candidate class names ("a photo of a cat") and pick the one closest to the image embedding.</p>
 
-<p>Multimodal Transformers (Flamingo, LLaVA, Gemini, GPT-4V) extend this by feeding visual and textual tokens into a single Transformer backbone, enabling visual question answering, captioning, document understanding, and embodied reasoning. The architectural lesson is consistent: <em>tokenize anything, feed it to a Transformer, scale up</em>.</p>
+      {
+        title: "🚀 The big picture: one architecture, all modalities",
+        body: `
+<p>Step back and look at what we've covered:</p>
+
+<div class="applications">
+  <h4>The same Transformer architecture, applied everywhere</h4>
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">📝</span>
+      <strong>Text</strong>
+      <p>BERT, GPT, T5 — the original domain.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🖼️</span>
+      <strong>Images</strong>
+      <p>ViT, Swin Transformer, DINO — chop into patches and apply attention.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎤</span>
+      <strong>Audio / speech</strong>
+      <p>Whisper, Wav2Vec 2.0 — convert to spectrograms, treat as sequences.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎬</span>
+      <strong>Video</strong>
+      <p>Video Transformers, like image patches but with a time dimension.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🧬</span>
+      <strong>Biology</strong>
+      <p>AlphaFold (protein structures), ESM (protein sequences) — all Transformers.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎮</span>
+      <strong>Reinforcement learning</strong>
+      <p>Decision Transformer reframes RL as sequence modeling.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🤝</span>
+      <strong>Multimodal</strong>
+      <p>CLIP, GPT-4V, Gemini — combine text + images + audio in one model.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📊</span>
+      <strong>Time series</strong>
+      <p>Forecasting weather, stocks, sensor data — Transformers work here too.</p>
+    </div>
+  </div>
+</div>
+
+<div class="aha">
+  <div class="aha-label">The pattern is unmistakable</div>
+  <h4>If you can turn it into a sequence of vectors, a Transformer can learn it.</h4>
+  <p>This is why the field is increasingly converging on Transformers as a "universal architecture". It's not that Transformers are perfect — they have weaknesses (quadratic attention cost, data hunger). It's that they're <em>good enough at almost everything</em>, with one consistent toolkit.</p>
+  <p>That convergence is changing how AI research is done: ideas now transfer easily between domains. A trick discovered for text can often be applied to vision, and vice versa.</p>
+</div>
+
+<p class="reading-time">3 min read</p>
         `
       }
     ],
     resources: [
-      { type: "paper", title: "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT)", author: "Dosovitskiy et al., 2020 — arXiv:2010.11929", url: "https://arxiv.org/abs/2010.11929" },
+      { type: "paper", title: "An Image is Worth 16x16 Words (ViT)", author: "Dosovitskiy et al., 2020 — arXiv:2010.11929", url: "https://arxiv.org/abs/2010.11929" },
       { type: "paper", title: "Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)", author: "Radford et al., 2022 — arXiv:2212.04356", url: "https://arxiv.org/abs/2212.04356" },
-      { type: "paper", title: "Wav2Vec 2.0: A Framework for Self-Supervised Learning of Speech Representations", author: "Baevski et al., 2020 — arXiv:2006.11477", url: "https://arxiv.org/abs/2006.11477" },
-      { type: "paper", title: "Learning Transferable Visual Models From Natural Language Supervision (CLIP)", author: "Radford et al., 2021 — arXiv:2103.00020", url: "https://arxiv.org/abs/2103.00020" },
-      { type: "blog", title: "The Illustrated CLIP", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-stable-diffusion/" },
-      { type: "video", title: "Vision Transformer (ViT) explained", author: "Yannic Kilcher", url: "https://www.youtube.com/watch?v=TrdevFK_am4" }
+      { type: "paper", title: "Learning Transferable Visual Models From Language Supervision (CLIP)", author: "Radford et al., 2021 — arXiv:2103.00020", url: "https://arxiv.org/abs/2103.00020" },
+      { type: "paper", title: "Wav2Vec 2.0: Self-Supervised Speech Representations", author: "Baevski et al., 2020 — arXiv:2006.11477", url: "https://arxiv.org/abs/2006.11477" },
+      { type: "video", title: "Vision Transformer (ViT) explained", author: "Yannic Kilcher", url: "https://www.youtube.com/watch?v=TrdevFK_am4" },
+      { type: "blog", title: "The Illustrated Stable Diffusion", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-stable-diffusion/" }
     ]
   },
 
@@ -907,100 +2128,424 @@ predicted_label = model.config.id2label[logits.argmax(-1).item()]
   {
     id: 6,
     title: "Advanced Generative Models",
-    shortDesc: "VAEs, GANs, autoregressive generation, and a brief look at diffusion.",
+    shortDesc: "How AI learns to create — images, music, text, even proteins. VAEs, GANs, autoregressive models, and the diffusion revolution.",
     hours: 9,
+    story: "Up until now, we've focused on AI that classifies, translates, or understands. But what about AI that creates? Generative models are the family that powers DALL·E, Midjourney, Stable Diffusion, AI music, and most things that make headlines. This unit is your tour of the main techniques — and why diffusion models suddenly took over in 2022.",
     objectives: [
-      "Derive the variational lower bound (ELBO) and the role of the reparameterization trick in VAEs.",
-      "Explain the minimax objective of GANs and why training is difficult.",
-      "Distinguish autoregressive, latent-variable, adversarial, and score-based generative models.",
-      "Identify which generative family is appropriate for which task."
+      "Understand what 'generative' means and why it's different from classification.",
+      "Tell apart the four main families: VAE, GAN, Autoregressive, Diffusion.",
+      "Pick the right model for the job (image, text, audio, etc.).",
+      "Get a feel for how diffusion went from obscure to dominant in 2 years."
     ],
     sections: [
       {
-        title: "What Is a Generative Model?",
+        title: "What is a 'generative' model?",
         body: `
-<p>A generative model learns a distribution $p_\\theta(\\mathbf{x})$ over data so that we can <strong>sample new examples</strong> resembling the training set. The four major families differ in how they parameterize and optimize this distribution:</p>
+<p>So far we've mostly seen AI that takes an input and gives a label or another sequence: "is this spam?", "translate this", "what's the next word?". A generative model does something different.</p>
 
-<ul>
-  <li><strong>Autoregressive models</strong>: factorize $p(\\mathbf{x}) = \\prod_i p(x_i \\mid x_{<i})$ — exact likelihood, slow sampling.</li>
-  <li><strong>Variational Autoencoders (VAEs)</strong>: introduce a latent variable $\\mathbf{z}$ and optimize a lower bound on the likelihood.</li>
-  <li><strong>Generative Adversarial Networks (GANs)</strong>: a generator and a discriminator play an adversarial game — sharp samples, no explicit likelihood.</li>
-  <li><strong>Diffusion / score-based models</strong>: learn to invert a gradual noising process — high quality, very strong empirically.</li>
-</ul>
+<div class="definition">
+  <p>A <strong>generative model</strong> learns the underlying structure of data so well that it can <em>create new examples</em> that look real. Show it a million cat photos, and it can generate brand-new cat photos that never existed.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Like an art student studying Picasso</span>
+  <p>If you study Picasso's paintings deeply enough — the color choices, the angles, the moods — you can eventually paint <em>new</em> works "in the style of Picasso", even though Picasso never made them. Generative models do this with images, music, text, code, and more.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Or like learning the rules of a language</span>
+  <p>You don't memorize every English sentence ever spoken. You learn the rules — grammar, vocabulary, common patterns — and that lets you generate infinite new valid sentences. Generative models learn the "rules" of their data the same way.</p>
+</div>
+
+<h3>Real things you've used that are generative AI</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🎨</span>
+      <strong>DALL·E, Midjourney</strong>
+      <p>Generate images from text prompts.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">💬</span>
+      <strong>ChatGPT, Claude</strong>
+      <p>Generate text. (Yes — these are generative too!)</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎵</span>
+      <strong>Suno, Udio</strong>
+      <p>Generate music from text descriptions.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎤</span>
+      <strong>ElevenLabs</strong>
+      <p>Generate human-like speech in any voice.</p>
+    </div>
+  </div>
+</div>
+
+<p class="reading-time">3 min read</p>
         `
       },
+
       {
-        title: "Variational Autoencoders (VAEs)",
+        title: "The 4 main families of generative models",
         body: `
-<p>A VAE assumes data is generated from a latent variable $\\mathbf{z}$ via $p_\\theta(\\mathbf{x} \\mid \\mathbf{z})$, with a prior $p(\\mathbf{z}) = \\mathcal{N}(\\mathbf{0}, I)$. Computing the marginal $p_\\theta(\\mathbf{x}) = \\int p_\\theta(\\mathbf{x} \\mid \\mathbf{z}) p(\\mathbf{z}) \\, d\\mathbf{z}$ exactly is intractable, so we maximize the <strong>Evidence Lower Bound (ELBO)</strong>:</p>
+<p>There are 4 big approaches to generative modeling, each with different trade-offs:</p>
 
-<p>$$\\log p_\\theta(\\mathbf{x}) \\geq \\mathbb{E}_{q_\\phi(\\mathbf{z}\\mid\\mathbf{x})}\\!\\left[ \\log p_\\theta(\\mathbf{x}\\mid\\mathbf{z}) \\right] - D_{KL}\\!\\left( q_\\phi(\\mathbf{z}\\mid\\mathbf{x}) \\,\\|\\, p(\\mathbf{z}) \\right)$$</p>
+<div class="diagram">
+  <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">THE 4 FAMILIES OF GENERATIVE MODELS</text>
 
-<p>The encoder $q_\\phi(\\mathbf{z}\\mid\\mathbf{x})$ outputs a Gaussian $\\mathcal{N}(\\boldsymbol{\\mu}_\\phi(\\mathbf{x}), \\boldsymbol{\\sigma}_\\phi(\\mathbf{x})^2)$; the decoder $p_\\theta(\\mathbf{x}\\mid\\mathbf{z})$ reconstructs the input. The <strong>reparameterization trick</strong>:</p>
+    <!-- VAE -->
+    <g>
+      <rect x="40" y="60" width="290" height="130" rx="8" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="185" y="90" text-anchor="middle" font-size="14" fill="#2d6b6b" font-weight="700">📦 VAE — Variational Autoencoder</text>
+      <text x="185" y="115" text-anchor="middle" font-size="11" fill="#75706a">Compresses data into a smooth code,</text>
+      <text x="185" y="130" text-anchor="middle" font-size="11" fill="#75706a">then reconstructs from random codes</text>
+      <text x="185" y="158" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">+ Stable training</text>
+      <text x="185" y="174" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">– Slightly blurry samples</text>
+    </g>
 
-<p>$$\\mathbf{z} = \\boldsymbol{\\mu}_\\phi(\\mathbf{x}) + \\boldsymbol{\\sigma}_\\phi(\\mathbf{x}) \\odot \\boldsymbol{\\epsilon}, \\quad \\boldsymbol{\\epsilon} \\sim \\mathcal{N}(\\mathbf{0}, I)$$</p>
+    <!-- GAN -->
+    <g>
+      <rect x="370" y="60" width="290" height="130" rx="8" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="515" y="90" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="700">⚔️ GAN — Generative Adversarial</text>
+      <text x="515" y="115" text-anchor="middle" font-size="11" fill="#75706a">Two networks compete:</text>
+      <text x="515" y="130" text-anchor="middle" font-size="11" fill="#75706a">a forger vs. a detective</text>
+      <text x="515" y="158" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">+ Sharp, realistic samples</text>
+      <text x="515" y="174" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">– Hard to train (unstable)</text>
+    </g>
 
-<p>moves the stochasticity into a noise variable, making the whole pipeline differentiable end-to-end.</p>
+    <!-- Autoregressive -->
+    <g>
+      <rect x="40" y="210" width="290" height="130" rx="8" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="185" y="240" text-anchor="middle" font-size="14" fill="#a07f30" font-weight="700">📜 Autoregressive (e.g., GPT)</text>
+      <text x="185" y="265" text-anchor="middle" font-size="11" fill="#75706a">Generates one piece at a time,</text>
+      <text x="185" y="280" text-anchor="middle" font-size="11" fill="#75706a">conditioned on previous pieces</text>
+      <text x="185" y="308" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">+ Best for text/code</text>
+      <text x="185" y="324" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">– Slow generation (sequential)</text>
+    </g>
+
+    <!-- Diffusion -->
+    <g>
+      <rect x="370" y="210" width="290" height="130" rx="8" fill="#fff" stroke="#4a8c7a" stroke-width="3"/>
+      <text x="515" y="240" text-anchor="middle" font-size="14" fill="#2d6b6b" font-weight="700">🌊 Diffusion (the new champion)</text>
+      <text x="515" y="265" text-anchor="middle" font-size="11" fill="#75706a">Start with noise, gradually denoise</text>
+      <text x="515" y="280" text-anchor="middle" font-size="11" fill="#75706a">until a clean image emerges</text>
+      <text x="515" y="308" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">+ Best images today (DALL·E, SD)</text>
+      <text x="515" y="324" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">– Many denoising steps = slow-ish</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Four ways to build a generative model. Each one is the right tool for different jobs.</div>
+</div>
+
+<p class="reading-time">3 min read</p>
+        `
+      },
+
+      {
+        title: "VAE — compress and reconstruct",
+        body: `
+<p>The Variational Autoencoder (VAE) is a beautiful idea: <strong>force the model to compress, then reconstruct, and use the compressed space to generate new things.</strong></p>
+
+<div class="analogy">
+  <span class="analogy-label">Like learning to draw faces from a few sliders</span>
+  <p>Imagine someone gave you 6 sliders: "smile", "age", "hair length", "glasses", "facial hair", "head tilt". With those 6 numbers alone, you should be able to draw any face. The VAE learns these "magic sliders" automatically. Once trained, you can pick random slider values and get a brand-new face.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Or like ZIP files for meaning</span>
+  <p>A VAE is like a smart ZIP file: it learns to compress (encoder), and decompress (decoder), in a way that captures the <em>essence</em> of the data. The compressed version is small (e.g., 64 numbers for a face). And — crucially — if you change those 64 numbers slightly, you get a slightly different but still realistic face.</p>
+</div>
+
+<h3>The architecture</h3>
+
+<ol class="steps">
+  <li><strong>Encoder:</strong> takes input (e.g., an image) and compresses it into a small "latent code" — a list of numbers describing the essential features.</li>
+  <li><strong>Decoder:</strong> takes the latent code and tries to reconstruct the original.</li>
+  <li><strong>The trick:</strong> the encoder is forced to keep the latent space "smooth" — small changes in code = small changes in output. This means we can sample new codes randomly and decode them to get new realistic outputs.</li>
+</ol>
+
+<div class="callout note">
+  <div class="callout-icon">!</div>
+  <div class="callout-body">
+    <div class="callout-title">VAEs today</div>
+    <p>VAEs are rarely used alone for generation anymore (they make slightly blurry samples). But they live on as the "compression" step inside modern diffusion models like Stable Diffusion — first compress images with a VAE, then run the diffusion in the smaller latent space.</p>
+  </div>
+</div>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "GAN — the forger and the detective",
+        body: `
+<p>Generative Adversarial Networks (GANs) take a wonderfully creative approach: <strong>train two networks against each other.</strong></p>
+
+<div class="analogy">
+  <span class="analogy-label">A forger vs. an art detective</span>
+  <p>Imagine two students locked in a friendly competition:</p>
+  <ul>
+    <li><strong>The forger</strong> (Generator): tries to create fake paintings that look like real Picassos.</li>
+    <li><strong>The detective</strong> (Discriminator): tries to tell apart real Picassos from forgeries.</li>
+  </ul>
+  <p>They train together, getting better at their respective jobs. The forger learns from feedback ("this looked too cartoonish"). The detective learns to spot subtle giveaways. After enough rounds, the forger becomes so good that even the detective can't tell — that's when you have an excellent generator.</p>
+</div>
+
+<h3>What GANs are great at</h3>
+
+<p>GANs ruled the image generation world from 2014 to about 2021. They produce remarkably sharp, realistic images. Famous examples:</p>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">👤</span>
+      <strong>StyleGAN</strong>
+      <p>The "this person does not exist" website. Photorealistic faces of fictional people.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎨</span>
+      <strong>CycleGAN</strong>
+      <p>Turns horses into zebras, paintings into photos, summer photos into winter ones.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📸</span>
+      <strong>Image super-resolution</strong>
+      <p>Take a low-res photo and produce a sharp high-res version.</p>
+    </div>
+  </div>
+</div>
 
 <div class="callout intuition">
   <div class="callout-icon">i</div>
   <div class="callout-body">
-    <div class="callout-title">What the two terms mean</div>
-    <p>The first term is a <em>reconstruction loss</em>: did the decoder recover the input? The second term is a <em>regularizer</em>: how far did the encoded distribution drift from the prior? Together they shape a smooth, structured latent space we can sample from.</p>
+    <div class="callout-title">The downside of GANs</div>
+    <p>Training is notoriously unstable. Sometimes the generator finds one good "fake" and just produces variations of it (called <em>mode collapse</em>). Sometimes the detective gets too strong and the generator can't catch up. GANs have an "art" to training them — and that's part of why they got dethroned by diffusion.</p>
   </div>
 </div>
+
+<p class="reading-time">5 min read</p>
         `
       },
+
       {
-        title: "Generative Adversarial Networks (GANs)",
+        title: "Autoregressive — predict, predict, predict",
         body: `
-<p>A GAN pits two networks against each other:</p>
+<p>You already know this family — it's how GPT works! Autoregressive models generate <strong>one piece at a time</strong>, each piece conditioned on what came before.</p>
 
-<ul>
-  <li>The <strong>generator</strong> $G(\\mathbf{z})$ maps noise $\\mathbf{z} \\sim p_z$ to data-like samples.</li>
-  <li>The <strong>discriminator</strong> $D(\\mathbf{x})$ tries to distinguish real samples from generated ones.</li>
-</ul>
+<div class="analogy">
+  <span class="analogy-label">Like writing a story word by word</span>
+  <p>You don't write a story by deciding all the words at once. You think of word #1 ("Once"), then word #2 ("upon"), then word #3 ("a")... each new word depends on what you've written so far. Autoregressive models work exactly the same way.</p>
+</div>
 
-<p>They optimize the minimax objective:</p>
+<p>This approach works incredibly well for text (because text is naturally sequential) and increasingly well for code, music, and even images (PixelCNN, ImageGPT).</p>
 
-<p>$$\\min_G \\max_D \\, \\mathbb{E}_{\\mathbf{x}\\sim p_{\\text{data}}}\\!\\left[\\log D(\\mathbf{x})\\right] + \\mathbb{E}_{\\mathbf{z}\\sim p_z}\\!\\left[\\log(1 - D(G(\\mathbf{z})))\\right]$$</p>
+<h3>The trade-off</h3>
 
-<p>At equilibrium, $G$ matches the data distribution and $D$ outputs $\\tfrac{1}{2}$ everywhere. In practice GANs are <em>notoriously hard to train</em>: mode collapse, vanishing gradients, and instability are common. Major refinements include:</p>
+<div class="before-after">
+  <div class="ba-col after">
+    <span class="ba-label">✅ Pros</span>
+    <ul>
+      <li>Great quality for text and code</li>
+      <li>Stable training (just predict the next thing)</li>
+      <li>Computes exact probabilities — useful</li>
+      <li>The basis of all modern LLMs</li>
+    </ul>
+  </div>
+  <div class="ba-col before">
+    <span class="ba-label">❌ Cons</span>
+    <ul>
+      <li>Generation is sequential = slow for long outputs</li>
+      <li>Less natural for things without an obvious order (like images)</li>
+      <li>Each error compounds — bad word #5 affects all subsequent words</li>
+    </ul>
+  </div>
+</div>
 
-<ul>
-  <li><strong>DCGAN</strong>: convolutional architectures with batch norm and specific design rules.</li>
-  <li><strong>Wasserstein GAN (WGAN)</strong>: replaces JS divergence with Earth-Mover distance, stabilizing training.</li>
-  <li><strong>StyleGAN</strong>: introduces a mapping network and adaptive instance normalization, producing photorealistic faces.</li>
-</ul>
+<p class="reading-time">3 min read</p>
         `
       },
+
       {
-        title: "Autoregressive Generative Models",
+        title: "Diffusion — sculpting from noise",
         body: `
-<p>Autoregressive models, including PixelRNN, PixelCNN, WaveNet, and modern LLMs, factorize the joint distribution over data dimensions sequentially:</p>
+<p>Diffusion models are the most interesting story in generative AI right now. They were a research curiosity in 2015, became dominant in image generation by 2022, and now power most of the famous text-to-image and text-to-video systems.</p>
 
-<p>$$p(\\mathbf{x}) = \\prod_{i=1}^{n} p(x_i \\mid x_1, \\dots, x_{i-1})$$</p>
+<div class="definition">
+  <p>A <strong>diffusion model</strong> learns to gradually <em>de-noise</em> a noisy image. To generate, you start with pure random noise, and repeatedly call the model to remove a bit of noise — until a clean image emerges.</p>
+</div>
 
-<p>They give exact log-likelihoods, train stably by maximum likelihood, and produce sharp samples — but generation is intrinsically sequential, which makes high-resolution image or long-audio synthesis slow. They remain the workhorse for text generation precisely because text already has a natural ordering.</p>
+<div class="analogy">
+  <span class="analogy-label">Like a sculptor revealing a statue from marble</span>
+  <p>Michelangelo famously said he didn't carve the statue — the statue was already in the marble, and he just removed everything that wasn't the statue.</p>
+  <p>Diffusion works the same way. The "marble" is pure noise. The model has learned, through training, what doesn't belong. Step by step, it chips away at the noise until the clean image is revealed.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Or like a Polaroid developing in reverse</span>
+  <p>Imagine a Polaroid photo developing in front of you, but instead of going from blurry to sharp, it starts at pure static and slowly reveals a coherent image — face, eyes, smile. That's what diffusion's reverse process looks like, just rendered as a slideshow.</p>
+</div>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <defs>
+      <marker id="diffArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#75706a"/>
+      </marker>
+      <pattern id="noise" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+        <rect width="4" height="4" fill="#999"/>
+        <rect width="2" height="2" fill="#ccc"/>
+        <rect x="2" y="2" width="2" height="2" fill="#666"/>
+      </pattern>
+    </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">DIFFUSION: NOISE → IMAGE</text>
+
+    <!-- Step images -->
+    <g>
+      <rect x="40" y="80" width="100" height="100" rx="4" fill="url(#noise)" opacity="0.95"/>
+      <text x="90" y="200" text-anchor="middle" font-size="11" fill="#75706a">Pure noise</text>
+      <text x="90" y="215" text-anchor="middle" font-size="10" fill="#75706a">(step 1000)</text>
+    </g>
+
+    <line x1="145" y1="130" x2="170" y2="130" stroke="#75706a" stroke-width="2" marker-end="url(#diffArr)"/>
+
+    <g>
+      <rect x="175" y="80" width="100" height="100" rx="4" fill="url(#noise)" opacity="0.65"/>
+      <text x="225" y="130" text-anchor="middle" font-size="40" opacity="0.3">🐱</text>
+      <text x="225" y="200" text-anchor="middle" font-size="11" fill="#75706a">Mostly noise</text>
+      <text x="225" y="215" text-anchor="middle" font-size="10" fill="#75706a">(step 700)</text>
+    </g>
+
+    <line x1="280" y1="130" x2="305" y2="130" stroke="#75706a" stroke-width="2" marker-end="url(#diffArr)"/>
+
+    <g>
+      <rect x="310" y="80" width="100" height="100" rx="4" fill="url(#noise)" opacity="0.35"/>
+      <text x="360" y="130" text-anchor="middle" font-size="50" opacity="0.7">🐱</text>
+      <text x="360" y="200" text-anchor="middle" font-size="11" fill="#75706a">Emerging</text>
+      <text x="360" y="215" text-anchor="middle" font-size="10" fill="#75706a">(step 400)</text>
+    </g>
+
+    <line x1="415" y1="130" x2="440" y2="130" stroke="#75706a" stroke-width="2" marker-end="url(#diffArr)"/>
+
+    <g>
+      <rect x="445" y="80" width="100" height="100" rx="4" fill="url(#noise)" opacity="0.15"/>
+      <text x="495" y="135" text-anchor="middle" font-size="55" opacity="0.9">🐱</text>
+      <text x="495" y="200" text-anchor="middle" font-size="11" fill="#75706a">Almost there</text>
+      <text x="495" y="215" text-anchor="middle" font-size="10" fill="#75706a">(step 100)</text>
+    </g>
+
+    <line x1="550" y1="130" x2="575" y2="130" stroke="#75706a" stroke-width="2" marker-end="url(#diffArr)"/>
+
+    <g>
+      <rect x="580" y="80" width="100" height="100" rx="4" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="630" y="135" text-anchor="middle" font-size="55">🐱</text>
+      <text x="630" y="200" text-anchor="middle" font-size="11" fill="#b8362c" font-weight="600">Clean image!</text>
+      <text x="630" y="215" text-anchor="middle" font-size="10" fill="#75706a">(step 0)</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Diffusion sculpts an image out of noise by removing a tiny bit of noise at each step.</div>
+</div>
+
+<h3>How does training work?</h3>
+
+<p>Counterintuitively: train the model on the <em>opposite</em> direction.</p>
+
+<ol class="steps">
+  <li><strong>Take a real image</strong>, gradually add noise to it over many steps until it's pure static.</li>
+  <li><strong>Train the model</strong> to predict the noise that was added at each step.</li>
+  <li><strong>To generate:</strong> start from random noise, and at each step, ask the model "what noise should I remove?" — and remove it. Repeat until clean.</li>
+</ol>
+
+<h3>Real models you've heard of</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🎨</span>
+      <strong>Stable Diffusion</strong>
+      <p>Open-source. Runs on consumer GPUs. Powers tons of creative tools.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌅</span>
+      <strong>DALL·E 3</strong>
+      <p>OpenAI's image generator. Integrated into ChatGPT.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">✨</span>
+      <strong>Midjourney</strong>
+      <p>Famous for its artistic, beautifully composed outputs.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎬</span>
+      <strong>Sora, Veo</strong>
+      <p>Video generation — diffusion extended to time.</p>
+    </div>
+  </div>
+</div>
+
+<p class="reading-time">7 min read</p>
         `
       },
+
       {
-        title: "A Note on Diffusion Models",
+        title: "🚀 Choosing the right tool",
         body: `
-<p>Although the official syllabus emphasizes VAEs, GANs, and autoregressive models, the <strong>diffusion model</strong> family now dominates state-of-the-art image, audio, and video synthesis (Stable Diffusion, DALL·E 3, Sora). They are worth a brief mention.</p>
+<p>If you're starting a generative AI project, here's a rough guide for which family to pick:</p>
 
-<p>The forward process gradually adds Gaussian noise to data over $T$ steps. The reverse process is a learned denoiser that, starting from pure noise, iteratively removes noise to recover a sample. The training objective reduces to predicting noise at random timesteps — remarkably simple and remarkably effective.</p>
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">📝</span>
+      <strong>Generating text or code?</strong>
+      <p><strong>→ Autoregressive</strong> (like GPT). Sequential generation matches the natural structure of text.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎨</span>
+      <strong>Generating images?</strong>
+      <p><strong>→ Diffusion</strong>. Best quality today. Open-source options (Stable Diffusion) are accessible.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎤</span>
+      <strong>Generating audio/music?</strong>
+      <p><strong>→ Diffusion or autoregressive</strong>. Both work; diffusion-based audio models are catching up fast.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📦</span>
+      <strong>Need a smooth latent space?</strong>
+      <p><strong>→ VAE</strong>. Useful for interpolation, control, and as a compression step inside diffusion models.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">⚡</span>
+      <strong>Need fast generation?</strong>
+      <p><strong>→ GAN</strong>. One forward pass = one sample. (Or distilled diffusion models, which are catching up.)</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🧬</span>
+      <strong>Generating molecules / proteins?</strong>
+      <p><strong>→ Diffusion or autoregressive</strong>. AlphaFold uses ideas from both.</p>
+    </div>
+  </div>
+</div>
 
-<p>Conceptually they unify ideas from VAEs (latent variables), score matching, and stochastic differential equations. They tend to outperform GANs in fidelity and diversity, at the cost of slower sampling.</p>
+<div class="aha">
+  <div class="aha-label">The big picture</div>
+  <h4>Generative AI is the most visible face of modern AI.</h4>
+  <p>The math is dense, but the conceptual landscape is simple: 4 main families, each with strengths and weaknesses. Knowing which to pick is half the battle. The other half is good data and patient training.</p>
+  <p>And here's a fun fact: many state-of-the-art systems combine multiple families. Stable Diffusion uses a VAE inside a diffusion model. Some image-to-text systems combine GANs with autoregressive components. The boundaries are blurry, and that's exciting.</p>
+</div>
+
+<p class="reading-time">4 min read</p>
         `
       }
     ],
     resources: [
-      { type: "paper", title: "Auto-Encoding Variational Bayes (VAE)", author: "Kingma & Welling, 2013 — arXiv:1312.6114", url: "https://arxiv.org/abs/1312.6114" },
-      { type: "paper", title: "Generative Adversarial Networks", author: "Goodfellow et al., 2014 — arXiv:1406.2661", url: "https://arxiv.org/abs/1406.2661" },
+      { type: "paper", title: "Auto-Encoding Variational Bayes (the VAE paper)", author: "Kingma & Welling, 2013 — arXiv:1312.6114", url: "https://arxiv.org/abs/1312.6114" },
+      { type: "paper", title: "Generative Adversarial Networks (the original GAN paper)", author: "Goodfellow et al., 2014 — arXiv:1406.2661", url: "https://arxiv.org/abs/1406.2661" },
       { type: "paper", title: "Denoising Diffusion Probabilistic Models", author: "Ho et al., 2020 — arXiv:2006.11239", url: "https://arxiv.org/abs/2006.11239" },
-      { type: "paper", title: "A Style-Based Generator Architecture for GANs (StyleGAN)", author: "Karras et al., 2018 — arXiv:1812.04948", url: "https://arxiv.org/abs/1812.04948" },
-      { type: "blog", title: "What are Diffusion Models?", author: "Lilian Weng (OpenAI)", url: "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/" },
+      { type: "blog", title: "What are Diffusion Models? (excellent intro)", author: "Lilian Weng (OpenAI)", url: "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/" },
+      { type: "blog", title: "The Illustrated Stable Diffusion", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-stable-diffusion/" },
       { type: "video", title: "Variational Autoencoders Explained", author: "Arxiv Insights", url: "https://www.youtube.com/watch?v=9zKuYvjFFS8" }
     ]
   },
@@ -1009,58 +2554,225 @@ predicted_label = model.config.id2label[logits.argmax(-1).item()]
   {
     id: 7,
     title: "Optimization Techniques",
-    shortDesc: "AdamW, learning rate schedules, regularization, and the practical art of training deep models.",
+    shortDesc: "How do we actually train these monster models? AdamW, learning rates, regularization, and the practical recipes that make modern AI work.",
     hours: 3,
+    story: "If you take the most advanced architecture and train it badly, you get a mess. If you take a simple architecture and train it well, you can get state-of-the-art results. This unit is the unglamorous but absolutely essential topic of: how to actually make training work — without your loss exploding, your model overfitting, or your GPU melting.",
     objectives: [
-      "Explain why Adam-family optimizers dominate deep learning training in practice.",
-      "Distinguish Adam from AdamW and explain the role of decoupled weight decay.",
-      "Apply standard learning-rate schedules: step, cosine, warm-up.",
-      "Describe regularization tools: dropout, label smoothing, gradient clipping, mixed-precision training."
+      "Know why Adam and AdamW are the default optimizers.",
+      "Pick a sensible learning rate and schedule.",
+      "Apply regularization the right way — dropout, weight decay, gradient clipping.",
+      "Use mixed-precision training to fit bigger models on smaller GPUs."
     ],
     sections: [
       {
-        title: "Why Vanilla SGD Is Often Not Enough",
+        title: "Optimizers — the gas pedal of training",
         body: `
-<p>Plain SGD is theoretically beautiful and sometimes empirically excellent, but on Transformers and other deep architectures it tends to be slow and sensitive to hyperparameters. The dominant family in modern practice is <strong>Adam</strong> and its descendants. Adam maintains running estimates of the first and second moments of the gradient:</p>
+<p>Training a neural network is just: compute gradients, then nudge weights in the right direction. The <strong>optimizer</strong> is what decides how to do that nudging.</p>
 
-<p>$$m_t = \\beta_1 m_{t-1} + (1 - \\beta_1) g_t, \\quad v_t = \\beta_2 v_{t-1} + (1 - \\beta_2) g_t^2$$</p>
+<div class="analogy">
+  <span class="analogy-label">Like driving down a foggy mountain</span>
+  <p>You can't see the bottom (the optimal weights). All you have is the slope under your feet (the gradient). You take a step in the steepest downhill direction. Repeat.</p>
+  <p>But here's the catch: the "terrain" is wildly bumpy. Some directions are steep, some are flat. A naive walker (vanilla SGD) goes step by step, equal-sized steps. A smarter walker (Adam) takes <em>different size steps in different directions</em>, based on what they've seen so far. That's the magic of Adam.</p>
+</div>
 
-<p>$$\\hat{m}_t = \\frac{m_t}{1 - \\beta_1^t}, \\quad \\hat{v}_t = \\frac{v_t}{1 - \\beta_2^t}$$</p>
+<h3>Adam — the default for almost everything</h3>
 
-<p>$$\\theta_{t+1} = \\theta_t - \\eta \\, \\frac{\\hat{m}_t}{\\sqrt{\\hat{v}_t} + \\epsilon}$$</p>
+<div class="definition">
+  <p><strong>Adam</strong> (Adaptive Moment Estimation) is an optimizer that automatically adjusts the step size for each parameter, based on the recent history of its gradients.</p>
+</div>
 
-<p>Effectively, each parameter gets its own adaptive learning rate. The bias-correction terms compensate for the zero initialization of $m_0$ and $v_0$.</p>
-        `
-      },
-      {
-        title: "AdamW: The Decoupled Weight-Decay Fix",
-        body: `
-<p>L2 regularization and weight decay are equivalent for plain SGD, but <em>not</em> for Adam — because Adam scales the gradient by $1/\\sqrt{\\hat{v}_t}$, the L2 penalty also gets rescaled in undesirable ways. <strong>AdamW</strong> fixes this by applying weight decay directly to the parameters, separately from the gradient update:</p>
-
-<p>$$\\theta_{t+1} = \\theta_t - \\eta \\left( \\frac{\\hat{m}_t}{\\sqrt{\\hat{v}_t} + \\epsilon} + \\lambda \\theta_t \\right)$$</p>
-
-<p>This single change consistently improves generalization, especially on Transformers. AdamW is now the default optimizer for nearly every large model.</p>
-        `
-      },
-      {
-        title: "Learning-Rate Schedules",
-        body: `
-<p>The learning rate is the single most important hyperparameter. Modern training rarely uses a constant LR; the standard recipe combines a <strong>warm-up</strong> with a <strong>decay</strong>:</p>
+<p>Two key tricks:</p>
 
 <ul>
-  <li><strong>Linear warm-up</strong>: ramp from 0 to the peak LR over the first few thousand steps. This stabilizes Adam's noisy second-moment estimates early in training.</li>
-  <li><strong>Cosine decay</strong>: smoothly anneal from the peak to a small final LR following $\\eta_t = \\eta_{\\min} + \\tfrac{1}{2}(\\eta_{\\max} - \\eta_{\\min})(1 + \\cos(\\pi t / T))$.</li>
-  <li><strong>Step decay</strong>: divide the LR by 10 at fixed milestones (older but still effective for many CNNs).</li>
-  <li><strong>Inverse square-root</strong>: $\\eta_t \\propto 1/\\sqrt{t}$ — the original Transformer schedule.</li>
+  <li><strong>Momentum:</strong> remember past gradients. If you've been moving downhill in this direction, keep going.</li>
+  <li><strong>Adaptive scaling:</strong> if a parameter's gradients have been wildly varying, take small steps for it. If gradients have been stable, take bigger steps.</li>
 </ul>
 
+<h3>AdamW — the small fix that's now the standard</h3>
+
+<p>Standard Adam has a subtle bug when combined with weight decay (a form of regularization). <strong>AdamW</strong> fixes it. Today, AdamW is the default for nearly all Transformer training.</p>
+
+<div class="callout note">
+  <div class="callout-icon">!</div>
+  <div class="callout-body">
+    <div class="callout-title">In practice</div>
+    <p>Just use AdamW. With learning rate around 1e-4 to 3e-4, betas (0.9, 0.95) for Transformers, and weight decay 0.01-0.1. These defaults work shockingly well.</p>
+  </div>
+</div>
+
 <pre><code class="language-python">from torch.optim import AdamW
+
+opt = AdamW(model.parameters(),
+            lr=3e-4,           # learning rate
+            betas=(0.9, 0.95), # momentum coefficients
+            weight_decay=0.1)  # L2-style regularization
+</code></pre>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "Learning rate — the most important hyperparameter",
+        body: `
+<p>If you change one number in your training setup, make it the learning rate.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Goldilocks and the three learning rates</span>
+  <p>Too small (e.g., 1e-7): training crawls. You'll be sitting there for days, watching loss barely move.</p>
+  <p>Too large (e.g., 1.0): training explodes. Loss shoots to infinity. Your weights become NaN. Sad.</p>
+  <p>Just right (e.g., 3e-4 for AdamW + Transformers): the sweet spot. Loss drops steadily.</p>
+</div>
+
+<h3>Schedules — vary the learning rate over time</h3>
+
+<p>A constant learning rate is rarely optimal. Modern training uses <strong>schedules</strong>:</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">LEARNING RATE OVER TRAINING</text>
+
+    <!-- Axes -->
+    <line x1="80" y1="220" x2="640" y2="220" stroke="#75706a" stroke-width="1.5"/>
+    <line x1="80" y1="60" x2="80" y2="220" stroke="#75706a" stroke-width="1.5"/>
+    <text x="640" y="240" text-anchor="middle" font-size="11" fill="#75706a">training step →</text>
+    <text x="60" y="65" text-anchor="middle" font-size="11" fill="#75706a">LR</text>
+
+    <!-- Warmup phase -->
+    <line x1="80" y1="200" x2="180" y2="80" stroke="#b8362c" stroke-width="3"/>
+    <text x="130" y="270" text-anchor="middle" font-size="11" fill="#b8362c" font-weight="600">1. Warmup</text>
+    <text x="130" y="285" text-anchor="middle" font-size="10" fill="#75706a">(slow start)</text>
+
+    <!-- Peak hold (briefly) and Cosine decay -->
+    <path d="M 180,80 Q 350,80 400,140 Q 500,200 620,205" stroke="#b8362c" stroke-width="3" fill="none"/>
+    <text x="400" y="270" text-anchor="middle" font-size="11" fill="#b8362c" font-weight="600">2. Cosine decay</text>
+    <text x="400" y="285" text-anchor="middle" font-size="10" fill="#75706a">(smooth taper)</text>
+
+    <!-- Markers -->
+    <circle cx="180" cy="80" r="4" fill="#b8362c"/>
+    <text x="180" y="65" text-anchor="middle" font-size="10" fill="#b8362c" font-weight="600">peak LR</text>
+
+    <line x1="180" y1="220" x2="180" y2="225" stroke="#75706a"/>
+    <text x="180" y="240" text-anchor="middle" font-size="9" fill="#75706a">~2k steps</text>
+  </svg>
+  <div class="diagram-caption">The standard recipe: linear warmup → cosine decay.</div>
+</div>
+
+<h3>The standard recipe</h3>
+
+<ol class="steps">
+  <li><strong>Linear warmup</strong> for the first ~2,000 steps. Start at 0 LR, ramp linearly up to the peak. Why? Adam's adaptive scaling needs a bit of history before it's useful — start carefully.</li>
+  <li><strong>Cosine decay</strong> from the peak down to a small minimum. This smooth taper helps the model "settle" into a good solution near the end of training.</li>
+</ol>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "Regularization — keeping the model honest",
+        body: `
+<p>If you train a powerful model on too little data, it will <strong>overfit</strong>: memorize the training set without learning to generalize. Regularization is what prevents this.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Like a student studying for an exam</span>
+  <p>If you only memorize the practice questions, you'll bomb the real exam (overfitting). If you instead understand the principles behind those questions, you'll do well on questions you've never seen (generalizing).</p>
+  <p>Regularization techniques force the model to learn principles, not just memorize.</p>
+</div>
+
+<h3>Three regularizers you'll use constantly</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🎲</span>
+      <strong>Dropout</strong>
+      <p>Randomly turn off some neurons during training. Forces the model not to rely on any single neuron. Set to 0.0–0.2 for big models.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">⚖️</span>
+      <strong>Weight decay</strong>
+      <p>Pull weights toward zero a tiny bit each step. Prevents weights from getting huge and overfitting. Set to ~0.01–0.1.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">✂️</span>
+      <strong>Gradient clipping</strong>
+      <p>If a gradient gets too big (e.g., norm > 1.0), clip it. Prevents one bad batch from ruining your model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">A clever trick: label smoothing</div>
+    <p>Instead of telling the model "the answer is 100% category A", tell it "95% category A, 5% spread over the rest". Sounds weird, but it makes the model less overconfident and tends to generalize better.</p>
+  </div>
+</div>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "Mixed precision — fitting more on the GPU",
+        body: `
+<p>Modern GPUs work fastest in <strong>16-bit floating point</strong> (FP16) or <strong>BFloat16</strong> (BF16) instead of 32-bit (FP32). And those formats use <em>half</em> the memory.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Like writing in shorthand vs. full sentences</span>
+  <p>FP32 is like writing every word out fully — precise, but slow and space-consuming. FP16/BF16 is like shorthand — slightly less precise, but you can fit twice as much in your notebook and write twice as fast.</p>
+</div>
+
+<h3>Why "mixed"?</h3>
+
+<p>Some operations are too sensitive for low precision (the loss computation, gradient updates), so we keep those in FP32. The bulk of computation (matrix multiplies, activations) goes in FP16/BF16. PyTorch handles this automatically:</p>
+
+<pre><code class="language-python">from torch.cuda.amp import autocast, GradScaler
+
+scaler = GradScaler()
+
+for x, y in dataloader:
+    with autocast(dtype=torch.bfloat16):  # mixed precision
+        prediction = model(x)
+        loss = loss_fn(prediction, y)
+
+    scaler.scale(loss).backward()
+    scaler.step(opt)
+    scaler.update()
+    opt.zero_grad()
+</code></pre>
+
+<div class="callout note">
+  <div class="callout-icon">!</div>
+  <div class="callout-body">
+    <div class="callout-title">In practice</div>
+    <p>BF16 (BFloat16) is preferred over FP16 on modern hardware (NVIDIA A100, H100, TPUs). It has the same range as FP32 with less precision, which avoids the "loss scaling" gymnastics needed for FP16. Always use BF16 if your hardware supports it.</p>
+  </div>
+</div>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "🚀 The full recipe (copy this)",
+        body: `
+<p>Here's a battle-tested training recipe that works for almost any Transformer-based model:</p>
+
+<pre><code class="language-python">import torch
+from torch.optim import AdamW
 from torch.optim.lr_scheduler import LambdaLR
+from torch.cuda.amp import autocast, GradScaler
 import math
 
-opt = AdamW(model.parameters(), lr=3e-4, weight_decay=0.01,
-            betas=(0.9, 0.95))
+# 1. Optimizer: AdamW with the modern Transformer betas
+opt = AdamW(model.parameters(),
+            lr=3e-4,
+            betas=(0.9, 0.95),
+            weight_decay=0.1)
 
+# 2. Schedule: linear warmup + cosine decay
 def lr_lambda(step, warmup=2000, total=100_000):
     if step < warmup:
         return step / warmup
@@ -1068,47 +2780,43 @@ def lr_lambda(step, warmup=2000, total=100_000):
     return 0.5 * (1.0 + math.cos(math.pi * progress))
 
 scheduler = LambdaLR(opt, lr_lambda)
+
+# 3. Mixed precision (BF16 if available)
+scaler = GradScaler()
+
+# 4. Training loop
+for step, (x, y) in enumerate(dataloader):
+    with autocast(dtype=torch.bfloat16):
+        loss = loss_fn(model(x), y)
+
+    scaler.scale(loss).backward()
+
+    # 5. Gradient clipping for stability
+    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+
+    scaler.step(opt)
+    scaler.update()
+    scheduler.step()
+    opt.zero_grad()
 </code></pre>
-        `
-      },
-      {
-        title: "Regularization at Scale",
-        body: `
-<p>Modern training uses a combination of complementary regularizers, each addressing a different failure mode:</p>
 
-<ul>
-  <li><strong>Dropout</strong> (and its sibling drop-path / stochastic depth) — randomly zero activations or whole blocks during training.</li>
-  <li><strong>Weight decay</strong> — pull parameters toward zero, shrinking unused capacity.</li>
-  <li><strong>Label smoothing</strong> — replace one-hot targets with a softened distribution; prevents over-confident predictions.</li>
-  <li><strong>Gradient clipping</strong> — cap the norm of the gradient (typically at 1.0) to prevent occasional huge updates from destabilizing training.</li>
-  <li><strong>Data augmentation</strong> (RandAugment, MixUp, CutMix in vision; back-translation in NLP) — synthesize new training examples.</li>
-  <li><strong>Early stopping</strong> — halt training when validation loss plateaus.</li>
-</ul>
-        `
-      },
-      {
-        title: "Mixed Precision and Numerical Stability",
-        body: `
-<p>Training in half precision (FP16 or BF16) roughly halves memory consumption and speeds up matrix multiplies on modern GPUs/TPUs. The pitfall is that FP16 has a much smaller dynamic range than FP32, causing gradients to underflow.</p>
-
-<p><strong>Automatic Mixed Precision (AMP)</strong> handles this by keeping master weights in FP32, computing the forward/backward pass in FP16 or BF16, and applying <em>loss scaling</em> to push small gradients into FP16's representable range. BF16 (used in TPUs and modern NVIDIA GPUs) has the same exponent range as FP32 and rarely needs loss scaling.</p>
-
-<div class="callout warning">
-  <div class="callout-icon">!</div>
-  <div class="callout-body">
-    <div class="callout-title">A practical checklist</div>
-    <p>For a new training run: AdamW (β = 0.9, 0.95), warm-up + cosine LR, gradient clipping at 1.0, weight decay 0.01–0.1, BF16 mixed precision, dropout 0.0–0.1 (lower for larger models). These defaults work surprisingly often.</p>
-  </div>
+<div class="aha">
+  <div class="aha-label">The takeaway</div>
+  <h4>Good training matters more than fancy architecture.</h4>
+  <p>You can get amazing results with a simple model + great training setup. You'll get awful results with a fancy model + poor training. Master the recipe in this unit, and you've levelled up more than from any architectural innovation.</p>
+  <p>Specifically: AdamW + warmup + cosine LR + BF16 + gradient clipping is the modern default. It works for text, images, audio, and almost everything else.</p>
 </div>
+
+<p class="reading-time">3 min read</p>
         `
       }
     ],
     resources: [
       { type: "paper", title: "Adam: A Method for Stochastic Optimization", author: "Kingma & Ba, 2014 — arXiv:1412.6980", url: "https://arxiv.org/abs/1412.6980" },
       { type: "paper", title: "Decoupled Weight Decay Regularization (AdamW)", author: "Loshchilov & Hutter, 2017 — arXiv:1711.05101", url: "https://arxiv.org/abs/1711.05101" },
-      { type: "paper", title: "SGDR: Stochastic Gradient Descent with Warm Restarts", author: "Loshchilov & Hutter, 2016 — arXiv:1608.03983", url: "https://arxiv.org/abs/1608.03983" },
-      { type: "blog", title: "An overview of gradient descent optimization algorithms", author: "Sebastian Ruder", url: "https://www.ruder.io/optimizing-gradient-descent/" },
-      { type: "docs", title: "PyTorch Automatic Mixed Precision", author: "PyTorch Foundation", url: "https://pytorch.org/docs/stable/amp.html" }
+      { type: "blog", title: "An overview of gradient descent algorithms", author: "Sebastian Ruder", url: "https://www.ruder.io/optimizing-gradient-descent/" },
+      { type: "blog", title: "A Recipe for Training Neural Networks", author: "Andrej Karpathy", url: "https://karpathy.github.io/2019/04/25/recipe/" },
+      { type: "docs", title: "PyTorch Automatic Mixed Precision Tutorial", author: "PyTorch Foundation", url: "https://pytorch.org/docs/stable/amp.html" }
     ]
   },
 
@@ -1116,87 +2824,257 @@ scheduler = LambdaLR(opt, lr_lambda)
   {
     id: 8,
     title: "Scalability and Emerging Trends",
-    shortDesc: "Distributed training, efficient attention, mixture-of-experts, and what is shaping the next generation.",
+    shortDesc: "How do you train a model with a trillion parameters? Distributed training, scaling laws, mixture-of-experts, and what's coming next.",
     hours: 6,
+    story: "Around 2020, AI researchers stumbled onto something amazing: if you make models bigger and feed them more data, they predictably get better. Not just incrementally — they unlock entirely new capabilities. This 'scaling' insight changed everything. This unit is about how giant models are actually trained, and what's pushing the field forward right now.",
     objectives: [
-      "Distinguish data parallelism, model parallelism, pipeline parallelism, and tensor parallelism.",
-      "Describe Mixture-of-Experts (MoE) and why it is attractive for scaling.",
-      "Recognize efficient-attention variants (sparse, linear, FlashAttention).",
-      "Identify current research frontiers: long context, multimodality, agents, reasoning."
+      "Understand 'scaling laws' and why they shocked researchers.",
+      "Recognize the 4 forms of distributed training (data, model, pipeline, ZeRO).",
+      "Get the idea behind Mixture-of-Experts (MoE) and why it matters.",
+      "See what's on the cutting edge in 2026: long context, agents, and reasoning models."
     ],
     sections: [
       {
-        title: "Why Scale Is the Story",
+        title: "The biggest surprise: scaling actually works",
         body: `
-<p>Empirical scaling laws (Kaplan et al., 2020; Hoffmann et al., 2022) show a remarkably smooth relationship between loss and three quantities: model size $N$, data size $D$, and compute $C$. Roughly:</p>
+<p>For most of AI history, "make it bigger" was not a winning strategy. Bigger models tended to overfit. They were harder to train. They didn't help much.</p>
 
-<p>$$\\mathcal{L}(N, D) \\approx \\mathcal{L}_\\infty + \\frac{A}{N^\\alpha} + \\frac{B}{D^\\beta}$$</p>
+<p>Then, around 2020, OpenAI and others published something stunning.</p>
 
-<p>This means modest investments in scale — given enough data — yield predictable improvements. The Chinchilla scaling law refined this with a now-canonical recommendation: for a fixed compute budget, model size and training tokens should be scaled <em>together</em>, not just model size.</p>
+<div class="definition">
+  <p><strong>Scaling laws</strong>: when you increase model size <em>and</em> training data <em>and</em> compute proportionally, model performance improves predictably — following a smooth power-law curve. No plateaus, no surprises.</p>
+</div>
 
-<p>The engineering challenge: training a 70B parameter model on trillions of tokens is impossible on a single accelerator. We need <strong>parallelism</strong>.</p>
+<div class="analogy">
+  <span class="analogy-label">Like a kid who keeps growing</span>
+  <p>Most things have diminishing returns — the 100th hour studying a topic is less valuable than the 10th. Scaling laws say: with deep learning, you keep getting smooth improvements as you scale up. Double the model + data + compute, and the loss drops by a predictable amount. Forever (well, far further than anyone expected).</p>
+</div>
+
+<h3>The Chinchilla finding (2022)</h3>
+
+<p>An important refinement: it's not just about making the model big. <strong>Model size and training data should grow together.</strong> A bigger model trained on too little data is wasted. A smaller model trained on more data is often better.</p>
+
+<div class="callout intuition">
+  <div class="callout-icon">i</div>
+  <div class="callout-body">
+    <div class="callout-title">Why this is huge</div>
+    <p>Before scaling laws, AI progress was unpredictable. After them, you could plan: "if I want X performance, I need Y parameters and Z tokens of data". This turned AI research into something more like engineering — and let companies confidently spend billions on training runs.</p>
+  </div>
+</div>
+
+<p class="reading-time">4 min read</p>
         `
       },
+
       {
-        title: "Four Flavors of Distributed Training",
+        title: "How do you train a 100-billion parameter model?",
         body: `
-<p>Modern training systems combine several forms of parallelism simultaneously:</p>
+<p>Quick math: Llama 3 has 70 billion parameters. At BF16 (2 bytes each), that's 140 GB just for the weights — before you even start training. Add gradients (140 GB), optimizer states (~280 GB for AdamW), and activations (hundreds of GB more), and you're looking at over a terabyte. No single GPU has that much memory.</p>
+
+<p>So we have to <strong>spread the work across many GPUs</strong>. There are 4 ways to do that:</p>
+
+<div class="diagram">
+  <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="font-family:'Outfit', sans-serif;">
+    <text x="350" y="25" text-anchor="middle" font-size="13" fill="#75706a" font-weight="600" letter-spacing="0.05em">4 WAYS TO PARALLELIZE TRAINING</text>
+
+    <!-- Data parallelism -->
+    <g>
+      <rect x="40" y="60" width="290" height="130" rx="8" fill="#fff" stroke="#2d6b6b" stroke-width="2"/>
+      <text x="185" y="85" text-anchor="middle" font-size="14" fill="#2d6b6b" font-weight="700">📊 Data Parallel</text>
+      <text x="185" y="110" text-anchor="middle" font-size="11" fill="#75706a">Each GPU has the FULL model.</text>
+      <text x="185" y="125" text-anchor="middle" font-size="11" fill="#75706a">Each GPU processes different data.</text>
+      <text x="185" y="155" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">Like 8 students reading 8 different chapters,</text>
+      <text x="185" y="170" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">then comparing notes</text>
+    </g>
+
+    <!-- Tensor parallelism -->
+    <g>
+      <rect x="370" y="60" width="290" height="130" rx="8" fill="#fff" stroke="#b8362c" stroke-width="2"/>
+      <text x="515" y="85" text-anchor="middle" font-size="14" fill="#b8362c" font-weight="700">🔀 Tensor Parallel</text>
+      <text x="515" y="110" text-anchor="middle" font-size="11" fill="#75706a">Each LAYER's weights are split</text>
+      <text x="515" y="125" text-anchor="middle" font-size="11" fill="#75706a">across multiple GPUs.</text>
+      <text x="515" y="155" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">Like 4 chefs cooking ONE dish together,</text>
+      <text x="515" y="170" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">each handling part of each step</text>
+    </g>
+
+    <!-- Pipeline parallelism -->
+    <g>
+      <rect x="40" y="210" width="290" height="130" rx="8" fill="#fff" stroke="#a07f30" stroke-width="2"/>
+      <text x="185" y="235" text-anchor="middle" font-size="14" fill="#a07f30" font-weight="700">🚂 Pipeline Parallel</text>
+      <text x="185" y="260" text-anchor="middle" font-size="11" fill="#75706a">Different GPUs hold different LAYERS.</text>
+      <text x="185" y="275" text-anchor="middle" font-size="11" fill="#75706a">Data flows GPU → GPU sequentially.</text>
+      <text x="185" y="305" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">Like an assembly line — each worker</text>
+      <text x="185" y="320" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">does one stage of construction</text>
+    </g>
+
+    <!-- ZeRO/FSDP -->
+    <g>
+      <rect x="370" y="210" width="290" height="130" rx="8" fill="#fff" stroke="#75706a" stroke-width="2"/>
+      <text x="515" y="235" text-anchor="middle" font-size="14" fill="#1a1814" font-weight="700">⚙️ ZeRO / FSDP</text>
+      <text x="515" y="260" text-anchor="middle" font-size="11" fill="#75706a">Shard optimizer states + gradients</text>
+      <text x="515" y="275" text-anchor="middle" font-size="11" fill="#75706a">+ params across data-parallel ranks.</text>
+      <text x="515" y="305" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">Smart memory management:</text>
+      <text x="515" y="320" text-anchor="middle" font-size="11" fill="#1a1814" font-style="italic">simple but huge effective scale</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">The four parallelism strategies. Big training runs combine ALL of them.</div>
+</div>
+
+<div class="callout note">
+  <div class="callout-icon">!</div>
+  <div class="callout-body">
+    <div class="callout-title">In practice</div>
+    <p>Training GPT-4-class models uses all four strategies simultaneously, sometimes called "4D parallelism". Frameworks like DeepSpeed, Megatron-LM, and PyTorch FSDP make this manageable — you don't have to write the parallelism code from scratch.</p>
+  </div>
+</div>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "Mixture-of-Experts — sparse scaling",
+        body: `
+<p>Standard Transformers activate <em>every</em> parameter for every input token. <strong>Mixture-of-Experts (MoE)</strong> takes a smarter approach.</p>
+
+<div class="definition">
+  <p>An <strong>MoE</strong> model has many "experts" (specialized sub-networks), but for each input token, a small "router" picks just 1-2 experts to activate. The other experts stay dormant for that token.</p>
+</div>
+
+<div class="analogy">
+  <span class="analogy-label">Like a team of specialist doctors</span>
+  <p>If you go to a hospital with chest pain, you don't see <em>every</em> doctor at once — that would be wasteful. A receptionist (the router) sends you to a cardiologist. If you have a broken arm, you see the orthopedic specialist instead.</p>
+  <p>The hospital has <em>many</em> doctors total, but each patient sees only a few. MoE works the same way: a giant model where most parameters stay idle for each input.</p>
+</div>
+
+<h3>Why this is clever</h3>
 
 <ul>
-  <li><strong>Data parallelism</strong> — each device holds a full copy of the model and processes a different mini-batch. Gradients are averaged across devices (all-reduce). Simple, but limited by per-device memory.</li>
-  <li><strong>Model / tensor parallelism</strong> — split individual layers (e.g. the FFN's weight matrices) across devices. Communication-heavy but enables models too large for any single device. Megatron-LM is the canonical reference.</li>
-  <li><strong>Pipeline parallelism</strong> — split the layer stack across devices, with micro-batches flowing through the pipeline. Reduces idle "bubbles" via clever scheduling (GPipe, 1F1B).</li>
-  <li><strong>ZeRO / FSDP</strong> — shard optimizer states, gradients, and parameters across data-parallel ranks. Recovers most of data parallelism's simplicity while allowing far larger models.</li>
+  <li><strong>Total parameters:</strong> can be enormous (e.g., 1 trillion).</li>
+  <li><strong>Active parameters per token:</strong> stays manageable (e.g., 50 billion).</li>
+  <li><strong>Result:</strong> the model has the capacity to know lots of things, without paying the full compute cost on every token.</li>
 </ul>
 
-<p>State-of-the-art systems (e.g. PaLM, Llama, GPT-4) use all four in combination — sometimes called <em>3D parallelism</em> or <em>4D parallelism</em>.</p>
+<h3>Famous MoE models</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">⚡</span>
+      <strong>Switch Transformer (2021)</strong>
+      <p>Google's first major MoE — pioneered the techniques.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🧠</span>
+      <strong>Mixtral 8x7B</strong>
+      <p>Mistral's open MoE model — strong open-source option.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌟</span>
+      <strong>DeepSeek-V2/V3</strong>
+      <p>State-of-the-art open MoE models from China.</p>
+    </div>
+  </div>
+</div>
+
+<p class="reading-time">4 min read</p>
         `
       },
+
       {
-        title: "Mixture-of-Experts: Sparse Scaling",
+        title: "Efficient attention — making attention faster",
         body: `
-<p>A standard Transformer activates every parameter for every token. <strong>Mixture-of-Experts (MoE)</strong> replaces the FFN sub-layer with a bank of $E$ "expert" networks plus a learned <em>router</em> that selects a small number (typically 1 or 2) of experts per token:</p>
+<p>Standard attention is $O(n^2)$ in sequence length — meaning a sequence of 10,000 tokens needs 100 million similarity scores. For long documents (whole books, full codebases), this becomes painful.</p>
 
-<p>$$\\text{MoE}(\\mathbf{x}) = \\sum_{i \\in \\text{TopK}(\\text{router}(\\mathbf{x}))} g_i(\\mathbf{x}) \\cdot E_i(\\mathbf{x})$$</p>
+<p>Researchers have found several clever workarounds:</p>
 
-<p>This decouples <em>parameter count</em> from <em>compute per token</em>: a 1T-parameter MoE may use only ~50B parameters per forward pass. Models like Switch Transformer, Mixtral, and DeepSeek-MoE have shown strong empirical results, though they pose challenges in load balancing, communication, and inference systems.</p>
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">⚡</span>
+      <strong>FlashAttention</strong>
+      <p>Compute the SAME attention math, but reorganize the computation to use GPU memory smarter. Same result, way faster. The standard today.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌐</span>
+      <strong>Sparse attention</strong>
+      <p>Instead of every-to-every, only allow each token to attend to a structured subset (e.g., nearby tokens + a few global tokens).</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📏</span>
+      <strong>Linear attention</strong>
+      <p>Replace softmax with kernels that allow $O(n)$ scaling. Faster but slightly different math.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🔄</span>
+      <strong>State-space models (Mamba)</strong>
+      <p>An entirely different architecture that scales linearly, competitive on long sequences.</p>
+    </div>
+  </div>
+</div>
+
+<p class="reading-time">3 min read</p>
         `
       },
-      {
-        title: "Efficient Attention",
-        body: `
-<p>Standard self-attention is $O(n^2)$ in sequence length. For long-context applications (entire books, long videos, full codebases) we need better. Major approaches:</p>
 
-<ul>
-  <li><strong>Sparse attention</strong> (Longformer, BigBird) — restrict each token to attend to a structured subset of others.</li>
-  <li><strong>Linear attention</strong> (Performer, Linformer) — replace softmax with a kernel that admits associative reordering, reducing complexity to $O(n)$.</li>
-  <li><strong>FlashAttention</strong> — keep the full $O(n^2)$ math but reorganize the computation to be IO-aware on GPU SRAM, dramatically reducing wall-clock time and memory.</li>
-  <li><strong>State-space models</strong> (Mamba, S4) — an alternative architecture with $O(n)$ or $O(n \\log n)$ complexity that is competitive with Transformers on long sequences.</li>
-</ul>
-        `
-      },
       {
-        title: "What's Next: Frontiers in 2024-2026",
+        title: "🚀 What's hot in 2026",
         body: `
-<p>Several research threads are reshaping the field at the time of writing:</p>
+<p>The field is moving fast. Here's what's defining the cutting edge right now:</p>
 
-<ul>
-  <li><strong>Long context</strong>: million-token windows are becoming common, enabling new applications in document analysis, agentic workflows, and few-shot learning at unprecedented scale.</li>
-  <li><strong>Reasoning models</strong>: training models to "think before they answer" via chain-of-thought reinforcement learning (OpenAI o1, DeepSeek-R1, Anthropic's extended thinking).</li>
-  <li><strong>Multimodal foundation models</strong>: a single model handling text, images, audio, video, and tool use natively, rather than via bolted-on adapters.</li>
-  <li><strong>Agents</strong>: models that plan, use tools, and operate in real environments (browsers, codebases, robots) over long horizons.</li>
-  <li><strong>Open-weight ecosystems</strong>: high-quality open models (Llama, Mistral, DeepSeek, Qwen) are democratizing access while pushing methodological transparency.</li>
-</ul>
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">📚</span>
+      <strong>Million-token context</strong>
+      <p>Models that can read entire books, codebases, or video transcripts in one go. Gemini, Claude, and GPT now support 1M-2M token contexts.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🤔</span>
+      <strong>Reasoning models</strong>
+      <p>Models trained to "think before answering" via long chains of thought. OpenAI o1, DeepSeek-R1, Anthropic's extended thinking.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🤖</span>
+      <strong>Agents</strong>
+      <p>AI that doesn't just respond — it plans, uses tools, browses the web, writes code, takes actions. Major frontier in 2025-2026.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎬</span>
+      <strong>Multimodal everything</strong>
+      <p>One model that natively handles text, images, audio, video, and code. GPT-4o, Gemini 2, Claude Opus 4 — all multimodal.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌍</span>
+      <strong>Open-weight ecosystem</strong>
+      <p>Llama, Mistral, DeepSeek, Qwen — high-quality open models are democratizing access and pushing transparency.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">⚡</span>
+      <strong>Inference efficiency</strong>
+      <p>Quantization (int8, int4), KV-cache tricks, speculative decoding — making models cheaper to serve at scale.</p>
+    </div>
+  </div>
+</div>
+
+<div class="aha">
+  <div class="aha-label">Where we are</div>
+  <h4>The era of "more is more" — and beyond.</h4>
+  <p>Through 2024, most progress came from scaling: bigger models, more data, more compute. That's still working — but the frontier is shifting toward smarter training (reasoning), agentic capabilities, and inference efficiency.</p>
+  <p>If you're entering AI now, you're entering at the most exciting moment in its history. Every month brings new models that would have been impossible a year ago.</p>
+</div>
+
+<p class="reading-time">4 min read</p>
         `
       }
     ],
     resources: [
       { type: "paper", title: "Scaling Laws for Neural Language Models", author: "Kaplan et al., 2020 — arXiv:2001.08361", url: "https://arxiv.org/abs/2001.08361" },
-      { type: "paper", title: "Training Compute-Optimal Large Language Models (Chinchilla)", author: "Hoffmann et al., 2022 — arXiv:2203.15556", url: "https://arxiv.org/abs/2203.15556" },
-      { type: "paper", title: "Switch Transformers: Scaling to Trillion Parameter Models", author: "Fedus et al., 2021 — arXiv:2101.03961", url: "https://arxiv.org/abs/2101.03961" },
-      { type: "paper", title: "FlashAttention: Fast and Memory-Efficient Exact Attention", author: "Dao et al., 2022 — arXiv:2205.14135", url: "https://arxiv.org/abs/2205.14135" },
-      { type: "paper", title: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces", author: "Gu & Dao, 2023 — arXiv:2312.00752", url: "https://arxiv.org/abs/2312.00752" },
-      { type: "blog", title: "How to Train Really Large Models on Many GPUs", author: "Lilian Weng", url: "https://lilianweng.github.io/posts/2021-09-25-train-large/" }
+      { type: "paper", title: "Training Compute-Optimal LLMs (Chinchilla)", author: "Hoffmann et al., 2022 — arXiv:2203.15556", url: "https://arxiv.org/abs/2203.15556" },
+      { type: "paper", title: "Switch Transformers: Scaling to Trillion Parameters", author: "Fedus et al., 2021 — arXiv:2101.03961", url: "https://arxiv.org/abs/2101.03961" },
+      { type: "paper", title: "FlashAttention: Fast and Memory-Efficient Attention", author: "Dao et al., 2022 — arXiv:2205.14135", url: "https://arxiv.org/abs/2205.14135" },
+      { type: "paper", title: "Mamba: Linear-Time Sequence Modeling", author: "Gu & Dao, 2023 — arXiv:2312.00752", url: "https://arxiv.org/abs/2312.00752" },
+      { type: "blog", title: "How to Train Really Large Models on Many GPUs", author: "Lilian Weng (OpenAI)", url: "https://lilianweng.github.io/posts/2021-09-25-train-large/" }
     ]
   },
 
@@ -1204,108 +3082,271 @@ scheduler = LambdaLR(opt, lr_lambda)
   {
     id: 9,
     title: "Explainability, Ethics & Future Directions",
-    shortDesc: "Interpretability methods, fairness considerations, and the responsibility of building advanced AI.",
+    shortDesc: "AI is shaping the world. Building it responsibly is part of being a good engineer — not an afterthought.",
     hours: 3,
+    story: "We've spent 8 units learning what AI can do. This final unit is about what AI <em>should</em> do — and what we owe to the people affected by the systems we build. Topics here used to be optional add-ons. Today, they're core engineering responsibilities.",
     objectives: [
-      "Distinguish post-hoc interpretability methods from intrinsically interpretable models.",
-      "Identify common sources of bias in deep learning systems and mitigation strategies.",
-      "Recognize key ethical and regulatory frameworks (EU AI Act, NIST AI RMF, model cards).",
-      "Articulate the practitioner's professional responsibilities when deploying advanced AI."
+      "Understand why deep models are 'black boxes' and what we can do about it.",
+      "Recognize common types of bias and how to mitigate them.",
+      "Know the major regulatory frameworks (EU AI Act, NIST AI RMF, SDAIA).",
+      "Articulate your professional responsibilities as an AI engineer."
     ],
     sections: [
       {
-        title: "Why Explainability Matters",
+        title: "Why don't we know what AI is doing?",
         body: `
-<p>Deep models, especially Transformers with billions of parameters, are functionally <em>black boxes</em>. We can compute their outputs but not, in general, point to a simple rule that explains them. This matters for several reasons:</p>
+<p>You might think: a neural network is just math, right? We wrote the code. Surely we know what's happening inside.</p>
+
+<p>Sort of. We know the <em>recipe</em>. We know the math. But understanding what a 100-billion-parameter model is actually <em>doing</em> — what it has learned, why it makes specific decisions — is genuinely hard.</p>
+
+<div class="analogy">
+  <span class="analogy-label">Like the difference between knowing recipes and knowing chefs</span>
+  <p>Imagine you know exactly how to bake a cake. You can write down every step. But suppose I show you 100 cakes baked by 100 different chefs, and ask: <em>"why did chef #47 add a pinch more salt?"</em> The chef has <em>internalized</em> the recipe and made a hundred small intuitive choices. Even if you watched them, you couldn't easily explain each choice in words.</p>
+  <p>Neural networks are similar. The weights have learned subtle "intuitions" through training — and reading those weights doesn't always tell you what those intuitions are.</p>
+</div>
+
+<h3>Why this matters</h3>
 
 <ul>
-  <li><strong>Trust</strong> — users and stakeholders need to understand <em>why</em> a system made a decision before relying on it.</li>
-  <li><strong>Debugging</strong> — when models fail, interpretability tools help diagnose the cause.</li>
-  <li><strong>Compliance</strong> — regulations like the EU AI Act and the GDPR's "right to explanation" require interpretability for high-risk systems.</li>
-  <li><strong>Safety</strong> — for systems whose decisions affect human welfare (medicine, hiring, criminal justice), opacity is itself a risk.</li>
+  <li><strong>Trust.</strong> People won't (and shouldn't) rely on AI for important decisions if they can't get a justification.</li>
+  <li><strong>Debugging.</strong> When the model fails, we need to understand why so we can fix it.</li>
+  <li><strong>Compliance.</strong> Regulations like the EU AI Act and GDPR require explanations for high-stakes decisions.</li>
+  <li><strong>Safety.</strong> If we don't understand a model, we can't reliably predict when it'll misbehave.</li>
 </ul>
+
+<p class="reading-time">4 min read</p>
         `
       },
-      {
-        title: "Methods for Explaining Deep Models",
-        body: `
-<p>Explainability tools fall into several broad categories:</p>
 
-<ul>
-  <li><strong>Attribution methods</strong> — assign importance scores to input features. Examples: <em>Integrated Gradients</em>, <em>SHAP</em>, <em>LIME</em>, <em>Grad-CAM</em>.</li>
-  <li><strong>Probing</strong> — train small classifiers on intermediate representations to test what information they encode (syntactic structure, factual knowledge, …).</li>
-  <li><strong>Mechanistic interpretability</strong> — reverse-engineer what individual neurons, attention heads, or circuits compute. Anthropic's <em>circuits</em> work and <em>sparse autoencoders</em> are prominent examples.</li>
-  <li><strong>Counterfactual explanations</strong> — find the minimal change to an input that flips the model's prediction.</li>
-  <li><strong>Self-explanations</strong> — large language models can verbalize their reasoning, though the explanation is not always faithful.</li>
-</ul>
+      {
+        title: "Tools for opening the black box",
+        body: `
+<p>The field of <strong>interpretability</strong> has invented many techniques to peer into neural networks. Here are the main families:</p>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🎯</span>
+      <strong>Attribution methods</strong>
+      <p>Highlight which parts of the input mattered most. Tools: SHAP, Integrated Gradients, LIME, Grad-CAM (for images).</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🔬</span>
+      <strong>Probing</strong>
+      <p>Train tiny classifiers on intermediate layers to ask: "does this layer know about syntax? About facts?"</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🔧</span>
+      <strong>Mechanistic interp.</strong>
+      <p>Reverse-engineer what specific neurons or attention heads compute. Anthropic's "circuits" research.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">💭</span>
+      <strong>Self-explanation</strong>
+      <p>LLMs can verbalize their reasoning. Useful — but the explanation isn't always faithful to the actual computation.</p>
+    </div>
+  </div>
+</div>
 
 <div class="callout warning">
   <div class="callout-icon">!</div>
   <div class="callout-body">
-    <div class="callout-title">Faithfulness vs plausibility</div>
-    <p>An explanation is <em>plausible</em> if it makes sense to a human and <em>faithful</em> if it actually reflects the model's computation. The two come apart: a plausible explanation can be entirely fabricated. Always evaluate faithfulness, not just plausibility.</p>
+    <div class="callout-title">Plausible ≠ Faithful</div>
+    <p>An explanation is <em>plausible</em> if it sounds reasonable to a human, and <em>faithful</em> if it truly reflects what the model did. The two often differ! A model can produce a compelling explanation that has nothing to do with how it actually decided. Always evaluate faithfulness, not just plausibility.</p>
   </div>
 </div>
+
+<p class="reading-time">4 min read</p>
         `
       },
+
       {
-        title: "Bias and Fairness",
+        title: "Bias — where it comes from, what to do",
         body: `
-<p>Models inherit biases from their training data, their objective, and the choices of their designers. Common manifestations include:</p>
+<p>Models inherit biases from their training data, training objectives, and deployment choices. This is not a hypothetical concern — there are real, documented cases of AI systems disadvantaging women, minorities, and other groups.</p>
 
-<ul>
-  <li><strong>Representation bias</strong> — under-representation of certain groups leads to worse performance for them.</li>
-  <li><strong>Historical bias</strong> — past discrimination encoded in labels (e.g. hiring data) is reproduced by the model.</li>
-  <li><strong>Measurement bias</strong> — proxies that correlate with protected attributes (e.g. zip code as a proxy for race).</li>
-  <li><strong>Aggregation bias</strong> — a single model fails to capture meaningful subgroup differences.</li>
-</ul>
+<div class="analogy">
+  <span class="analogy-label">A student inherits their teacher's blind spots</span>
+  <p>If a student only ever reads textbooks written by one demographic, with one set of cultural assumptions, they'll absorb those assumptions. The same is true for neural networks. They learn from the data we give them — and that data has its own biases baked in.</p>
+</div>
 
-<p>Mitigation requires intervention at multiple stages: balanced data collection, fairness-aware training objectives (demographic parity, equalized odds), post-hoc calibration, and continuous monitoring after deployment. There is no universal definition of "fair" — different criteria can be mutually incompatible, and the right choice is context-dependent and ethical, not purely technical.</p>
-        `
-      },
-      {
-        title: "Privacy, Security, and Misuse",
-        body: `
-<p>Beyond bias, advanced models raise additional concerns:</p>
+<h3>The main types of bias</h3>
 
-<ul>
-  <li><strong>Memorization</strong> — large models can memorize and regurgitate training data, including personal information.</li>
-  <li><strong>Adversarial examples</strong> — imperceptible input perturbations cause confident misclassification.</li>
-  <li><strong>Prompt injection</strong> — attackers manipulate LLMs through crafted inputs in retrieved documents or tool outputs.</li>
-  <li><strong>Dual use and misuse</strong> — generative models can produce disinformation, non-consensual imagery, or assist in harmful activities.</li>
-  <li><strong>Environmental cost</strong> — training large models has a meaningful carbon footprint that should be measured and reported.</li>
-</ul>
-        `
-      },
-      {
-        title: "Frameworks and Professional Responsibilities",
-        body: `
-<p>Several frameworks formalize what it means to develop AI responsibly:</p>
-
-<ul>
-  <li>The <strong>EU AI Act</strong> (in force from 2024-2026) categorizes AI systems by risk and imposes obligations on high-risk deployments.</li>
-  <li>The <strong>NIST AI Risk Management Framework</strong> provides a voluntary, structured approach to managing AI risks across the lifecycle.</li>
-  <li><strong>Model Cards</strong> and <strong>Datasheets for Datasets</strong> document a model's intended use, performance across subgroups, training data, and limitations.</li>
-  <li>Many institutions, including Saudi Arabia's <strong>SDAIA</strong>, have published national AI ethics principles.</li>
-</ul>
-
-<p>As a practicing engineer, your responsibilities are concrete:</p>
-
-<ul>
-  <li>Document data sources, model assumptions, and known limitations.</li>
-  <li>Evaluate performance across the populations your system will serve.</li>
-  <li>Test for adversarial robustness and prompt-injection resilience before deployment.</li>
-  <li>Deploy monitoring so that real-world performance can be observed and degradations caught.</li>
-  <li>Know when <em>not</em> to deploy: some problems should not be tackled with deep learning at all.</li>
-</ul>
-
-<div class="callout intuition">
-  <div class="callout-icon">i</div>
-  <div class="callout-body">
-    <div class="callout-title">A closing thought</div>
-    <p>The architectures in this course will continue to evolve faster than any textbook can keep up. What endures is a way of thinking: clear problem formulation, careful evaluation, healthy skepticism toward results that are too good to be true, and a sense of responsibility for systems that increasingly affect real people.</p>
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">👥</span>
+      <strong>Representation bias</strong>
+      <p>Some groups are underrepresented in the training data, so the model performs worse for them. (E.g., facial recognition trained mostly on light-skinned faces.)</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📜</span>
+      <strong>Historical bias</strong>
+      <p>The data captures past discrimination. (E.g., hiring data from a sexist past trains a sexist resume screener.)</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📊</span>
+      <strong>Measurement bias</strong>
+      <p>Proxies that correlate with protected attributes (zip code as a proxy for race, etc.).</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎯</span>
+      <strong>Objective bias</strong>
+      <p>The thing you're optimizing for might not match what's actually fair. ("Maximize clicks" can amplify polarizing content.)</p>
+    </div>
   </div>
 </div>
+
+<h3>What to do about it</h3>
+
+<ol class="steps">
+  <li><strong>Audit your data.</strong> Who's represented? Who's missing? What demographics is the data over- or under-sampling?</li>
+  <li><strong>Evaluate across subgroups.</strong> Don't just measure overall accuracy — measure accuracy for each demographic. Watch for disparities.</li>
+  <li><strong>Consider deployment context.</strong> Is the model being applied to populations that look like your training data?</li>
+  <li><strong>Iterate, monitor, document.</strong> Keep tracking fairness metrics in production. Things change.</li>
+</ol>
+
+<p class="reading-time">5 min read</p>
+        `
+      },
+
+      {
+        title: "Privacy, security, and other risks",
+        body: `
+<p>Beyond bias, modern AI raises a long list of concerns — many of which we're still figuring out how to handle:</p>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🔒</span>
+      <strong>Memorization</strong>
+      <p>LLMs can regurgitate training data, including personal info. Privacy concern.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎭</span>
+      <strong>Deepfakes & misinfo</strong>
+      <p>Generative AI can produce realistic fake images, video, audio. Potential for harm.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">⚔️</span>
+      <strong>Adversarial inputs</strong>
+      <p>Tiny, imperceptible perturbations can fool models. Real concern for security-critical AI.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">💉</span>
+      <strong>Prompt injection</strong>
+      <p>Attackers manipulate LLMs through cleverly crafted inputs in retrieved documents.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🌍</span>
+      <strong>Environmental cost</strong>
+      <p>Training large models consumes huge energy. Worth measuring and reporting.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">⚖️</span>
+      <strong>Dual use</strong>
+      <p>The same models that summarize news can write phishing emails. Not the model's fault, but a deployment concern.</p>
+    </div>
+  </div>
+</div>
+
+<p class="reading-time">3 min read</p>
+        `
+      },
+
+      {
+        title: "Frameworks and your responsibilities",
+        body: `
+<p>You don't have to figure all of this out alone. Several frameworks formalize what responsible AI looks like:</p>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">🇪🇺</span>
+      <strong>EU AI Act</strong>
+      <p>First major AI regulation (in force from 2024-2026). Categorizes systems by risk and imposes obligations on high-risk ones.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🇺🇸</span>
+      <strong>NIST AI RMF</strong>
+      <p>Voluntary US framework for managing AI risks across the lifecycle. Influential globally.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🇸🇦</span>
+      <strong>SDAIA Ethics Principles</strong>
+      <p>Saudi Arabia's national AI ethics framework. Specifies principles for fair, transparent, and accountable AI.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">📋</span>
+      <strong>Model Cards</strong>
+      <p>Standardized documentation for models — intended use, training data, evaluation across groups, limitations.</p>
+    </div>
+  </div>
+</div>
+
+<h3>Your professional responsibilities</h3>
+
+<p>As you graduate and start working in AI, you'll inherit certain duties — not because anyone forces you, but because it's part of being a good engineer:</p>
+
+<ol class="steps">
+  <li><strong>Document everything.</strong> Data sources, training assumptions, known limitations. Future you will thank present you.</li>
+  <li><strong>Evaluate fairly.</strong> Check performance across the populations your system will serve. Watch for disparities.</li>
+  <li><strong>Test for robustness.</strong> Adversarial inputs, prompt injection, edge cases. Don't just test the happy path.</li>
+  <li><strong>Monitor in production.</strong> Performance drifts over time. Catch it.</li>
+  <li><strong>Know when not to deploy.</strong> Some problems shouldn't be solved with deep learning at all. Recognize that.</li>
+</ol>
+
+<p class="reading-time">4 min read</p>
+        `
+      },
+
+      {
+        title: "🚀 Where AI is going (and what stays constant)",
+        body: `
+<p>You've made it through 9 units. You now understand what's happening inside ChatGPT, BERT, Stable Diffusion, and almost every modern AI system. That's a lot.</p>
+
+<p>One last thought to take with you:</p>
+
+<div class="aha">
+  <div class="aha-label">A closing thought</div>
+  <h4>Architectures will keep changing. The way of thinking won't.</h4>
+  <p>Five years from now, today's Transformer might be obsolete. Some new architecture will probably emerge — maybe state-space models, maybe something we can't imagine yet. The specific tools will change.</p>
+  <p>What stays constant is the engineering mindset: clear problem framing, rigorous evaluation, healthy skepticism toward results that seem too good, and a sense of responsibility for systems that increasingly affect real lives.</p>
+  <p>That mindset is what this course was really about. Architectures are the curriculum; thinking is the outcome.</p>
+</div>
+
+<h3>Where to go next</h3>
+
+<div class="applications">
+  <div class="app-grid">
+    <div class="app-card">
+      <span class="app-icon">📚</span>
+      <strong>Read papers regularly</strong>
+      <p>Subscribe to Hugging Face's daily papers, follow @arxiv on social media, read papers' abstracts daily.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🛠️</span>
+      <strong>Build something</strong>
+      <p>Fine-tune a model. Make a chatbot. Try a Kaggle competition. Theory clicks when you build.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">👥</span>
+      <strong>Join the community</strong>
+      <p>Hugging Face forums, AI Twitter/X, Discord servers, local meetups. The field is collaborative.</p>
+    </div>
+    <div class="app-card">
+      <span class="app-icon">🎓</span>
+      <strong>Specialize</strong>
+      <p>NLP, vision, robotics, RL, alignment, hardware — pick something that excites you and dig deep.</p>
+    </div>
+  </div>
+</div>
+
+<p style="text-align:center; font-family: 'Fraunces', serif; font-style: italic; font-size: 1.2rem; margin: 2.5rem 0; color: var(--accent);">
+  Welcome to the field. We're glad to have you. 🎓
+</p>
+
+<p class="reading-time">3 min read</p>
         `
       }
     ],
@@ -1313,12 +3354,13 @@ scheduler = LambdaLR(opt, lr_lambda)
       { type: "paper", title: "A Unified Approach to Interpreting Model Predictions (SHAP)", author: "Lundberg & Lee, 2017 — arXiv:1705.07874", url: "https://arxiv.org/abs/1705.07874" },
       { type: "paper", title: "Axiomatic Attribution for Deep Networks (Integrated Gradients)", author: "Sundararajan et al., 2017 — arXiv:1703.01365", url: "https://arxiv.org/abs/1703.01365" },
       { type: "paper", title: "Model Cards for Model Reporting", author: "Mitchell et al., 2018 — arXiv:1810.03993", url: "https://arxiv.org/abs/1810.03993" },
-      { type: "paper", title: "Toy Models of Superposition", author: "Anthropic, 2022", url: "https://transformer-circuits.pub/2022/toy_model/index.html" },
-      { type: "docs", title: "NIST AI Risk Management Framework", author: "U.S. National Institute of Standards and Technology", url: "https://www.nist.gov/itl/ai-risk-management-framework" },
+      { type: "paper", title: "Toy Models of Superposition (Anthropic)", author: "Elhage et al., 2022", url: "https://transformer-circuits.pub/2022/toy_model/index.html" },
+      { type: "docs", title: "NIST AI Risk Management Framework", author: "U.S. NIST", url: "https://www.nist.gov/itl/ai-risk-management-framework" },
       { type: "docs", title: "EU Artificial Intelligence Act — Official Text", author: "European Commission", url: "https://artificialintelligenceact.eu/" },
       { type: "blog", title: "Distill — Building Blocks of Interpretability", author: "Olah et al., Distill", url: "https://distill.pub/2018/building-blocks/" }
     ]
   }
+
 ];
 
 // Expose globally for app.js
